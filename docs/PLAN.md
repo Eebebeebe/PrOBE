@@ -533,3 +533,7 @@ rotate, flip and `on_conflict`, `to_string`), `EntityQuery` (immutable: first, a
 `machines_for_belt` (electronic circuits in an assembling-machine-2 on a yellow belt: exactly 10), in
 `tests/headless/engine-factorio-api.test.ts` (8 tests). Not done yet: `recipe().rate`, `qualities`, `upgrade_all`,
 the `Engine` facade and `UpgradeResolver`.
+
+**3c.3 done (2026-12-04).** `packages/engine/src/gui-spec.ts`: `ParamTypeRegistry`, the built-in `belt_type` and
+`assembly_machine_recipe` types, `validateSpec`, `specToFields` and `fieldsToArgs`, with `GuiSpecError` in `errors.ts`.
+`tests/headless/engine-gui-spec.test.ts` covers the example spec (8 tests).

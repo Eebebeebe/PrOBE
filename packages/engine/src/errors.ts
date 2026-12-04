@@ -39,3 +39,6 @@ export function serializeError(e: unknown): { name: string; message: string; lin
 
 /** A name that is not a belt, machine or recipe in the loaded data, or the wrong kind of prototype. */
 export class UnknownPrototypeError extends ScriptError {}
+
+/** A GUI spec that does not describe its inputs, or a value that does not fit its declared type. */
+export class GuiSpecError extends ScriptError {}
