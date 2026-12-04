@@ -72,6 +72,19 @@ const throwing: Program = {
     `,
 }
 
+const probeGlobals: Program = {
+    name: 'probe globals',
+    version: 1,
+    code: `
+        function gui() { return {} }
+        function instance() {
+            console.log(typeof fetch)
+            console.log(typeof XMLHttpRequest + ' ' + typeof WebSocket + ' ' + typeof indexedDB)
+            return factorio.get_blueprint('basic_block')
+        }
+    `,
+}
+
 const limits = { maxEntities: 1000 }
 const dataJson = fs.readFileSync(DATA_JSON, 'utf-8')
 
@@ -114,6 +127,22 @@ describe('engine worker protocol, in the Node worker', () => {
             const back = await decode(result.blueprintString)
             expect(back).toBeInstanceOf(Blueprint)
             expect((back as Blueprint).entities.size).toBe(10)
+        } finally {
+            client.dispose()
+        }
+    }, 30_000)
+
+    it('removes web and network globals before the program runs', async () => {
+        const logged: string[] = []
+        const client = new SandboxClient({
+            createTransport: () => new NodeWorkerTransport(WORKER_FILE),
+            dataJson,
+            onLog: text => logged.push(text),
+        })
+        try {
+            const result = await client.run(probeGlobals, {}, book(), limits)
+            expect(result.logs).toEqual(['undefined', 'undefined undefined undefined'])
+            expect(logged).toEqual(['undefined', 'undefined undefined undefined'])
         } finally {
             client.dispose()
         }

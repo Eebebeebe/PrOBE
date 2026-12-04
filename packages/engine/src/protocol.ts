@@ -39,3 +39,36 @@ export interface RunValue {
     blueprintString: string
     stats: { entities: number }
 }
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+    typeof value === 'object' && value !== null
+
+const isSerialisedError = (value: unknown): value is SerialisedError =>
+    isRecord(value) &&
+    typeof value.name === 'string' &&
+    typeof value.message === 'string' &&
+    (value.line === undefined || typeof value.line === 'number')
+
+/**
+ * Whether a value is a well-formed message from the worker, version 1. The
+ * worker checks each outgoing message with this before posting it. `result`
+ * values are only checked to be objects: the host has already validated them.
+ */
+export function isFromWorker(value: unknown): value is FromWorker {
+    if (!isRecord(value) || value.v !== PROTOCOL_VERSION) return false
+    const hasId = Number.isInteger(value.id)
+    switch (value.type) {
+        case 'ready':
+            return true
+        case 'init-error':
+            return isSerialisedError(value.error)
+        case 'log':
+            return hasId && value.level === 'log' && typeof value.text === 'string'
+        case 'result':
+            return hasId && value.ok === true && isRecord(value.value)
+        case 'error':
+            return hasId && isSerialisedError(value.error)
+        default:
+            return false
+    }
+}
