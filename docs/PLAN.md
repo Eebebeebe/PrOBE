@@ -550,3 +550,9 @@ character. `decodeProgram` puts them back in header order, throws `CodeIntegrity
 warns when there are no headers, and flags a chunk that is exactly 500 bytes or has a broken character.
 `tests/headless/engine-chunk-codec.test.ts` covers it (12 tests). Not done: `CodeStore` (reading and writing the
 `#code` book, the sha256 tag on the first combinator, and the book-level checks in section 11).
+
+**3c.6 done (2026-12-04).** `packages/engine/src/code-store.ts`: `writeProgram` and `readProgram` keep the program in the
+book's `#code` book, one blueprint per program, one constant combinator per chunk, with the whole program and its sha256 in
+the first combinator's tags. `readProgram` reports `in-sync`, `from-world` or `edited-in-game`, and throws
+`CodeIntegrityError` for a missing chunk. `tests/headless/engine-code-store.test.ts` covers it (8 tests). The in-game text
+cap is handled by the 400-byte chunks, as decided on 2026-12-04.
