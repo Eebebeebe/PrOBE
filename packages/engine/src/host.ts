@@ -11,9 +11,10 @@ import type { RunLimits, RunResult } from './sandbox'
     as its encoded string, which is decoded here.
 */
 
+/** What a program defines. Either export may be missing; the callers decide what that means. */
 interface Exports {
-    gui: () => unknown
-    instance: (args: Record<string, unknown>) => unknown
+    gui?: () => unknown
+    instance?: (args: Record<string, unknown>) => unknown
 }
 
 export interface HostOptions {
@@ -23,6 +24,8 @@ export interface HostOptions {
 
 export async function describeProgram(code: string, bookString?: string): Promise<GuiSpec> {
     const exports = load(code, await openBook(bookString), () => undefined)
+    // A program with no gui() asks the user nothing.
+    if (exports.gui === undefined) return {}
     return validateSpec(exports.gui(), defaultParamTypes())
 }
 
@@ -39,6 +42,11 @@ export async function runProgram(
         opts.onLog?.(text)
     }
     const exports = load(code, await openBook(bookString), log)
+    if (exports.instance === undefined) {
+        throw new ScriptError(
+            'the program has no instance() function, so run cannot build a blueprint'
+        )
+    }
     const result = exports.instance(args)
     if (!(result instanceof ScriptBlueprint)) {
         throw new ScriptError('instance() must return a Blueprint')
@@ -61,17 +69,23 @@ async function openBook(bookString: string | undefined): Promise<Book | undefine
 
 function load(code: string, book: Book | undefined, log: (text: string) => void): Exports {
     const logger = { log: (...parts: unknown[]) => log(parts.map(String).join(' ')) }
+    // typeof keeps a missing gui or instance from being a ReferenceError at the return.
+    const exportsOf = `return {
+        gui: typeof gui === 'function' ? gui : undefined,
+        instance: typeof instance === 'function' ? instance : undefined,
+    };`
     let factory: (...args: unknown[]) => Exports
     try {
         // oxlint-disable-next-line typescript/no-implied-eval -- the host compiles the user's program; the worker is what contains it
-        factory = new Function(
-            'factorio',
-            'Blueprint',
-            'console',
-            `${code}\nreturn { gui, instance };`
-        ) as (...args: unknown[]) => Exports
+        factory = new Function('factorio', 'Blueprint', 'console', `${code}\n${exportsOf}`) as (
+            ...args: unknown[]
+        ) => Exports
     } catch (e) {
         throw new ScriptError(`the program does not compile: ${serializeError(e).message}`)
     }
-    return factory(new FactorioApi(book), ScriptBlueprint, logger)
+    try {
+        return factory(new FactorioApi(book), ScriptBlueprint, logger)
+    } catch (e) {
+        throw new ScriptError(`the program threw at top level: ${serializeError(e).message}`)
+    }
 }
