@@ -21,6 +21,7 @@ import EDITOR, {
     EntityInfoPanel,
     getSpriteData,
     SPRITE_GENERATION_FAILED,
+    isEditableTarget,
 } from '@probe/editor'
 import { initToasts } from './toasts'
 import { initSettingsPane } from './settingsPane'
@@ -712,8 +713,7 @@ function registerActions(): void {
     })
 
     window.addEventListener('keydown', e => {
-        if (e.target instanceof HTMLInputElement) return
-        if (e.target instanceof HTMLTextAreaElement) return
+        if (isEditableTarget(e.target)) return
         const infoPanel = element('info-panel')
         if (e.key === 'i') {
             if (infoPanel.classList.contains('active')) {

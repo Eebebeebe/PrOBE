@@ -128,6 +128,8 @@ Each fix that moves `serializedHash` or the checksums is an announced fixed-poin
 | 4.7 | **`ProgramController` and result box**: Copy, Open in editor, Add to book.                                                                                                        | program-run.spec: fixture book → Run → fill the dialog → the result string decodes to the expected counts and recipes.                                         |
 | 4.8 | **Save/Load code in the book.** A list of labels replaces the dat.gui index slider.                                                                                               | program-roundtrip.spec. program-sandbox.spec: an infinite loop gives a timeout while the canvas stays responsive.                                              |
 
+_Done (4.1):_ `isEditableTarget()` lives in `packages/editor/src/common/isEditableTarget.ts` (unit test beside it) and is used by the keydown and keyup handlers in `Editor.ts` and by the info-panel keydown listener in `packages/website/src/index.ts`. `tests/editable-target-keys.spec.ts` covers the contenteditable case and the canvas control.
+
 ### Phase 5: quality and rails
 
 **Quality.** The probe is measured first.

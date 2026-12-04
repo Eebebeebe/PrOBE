@@ -19,6 +19,9 @@ import { getSpriteData, SPRITE_GENERATION_FAILED } from './core/spriteDataBuilde
 
 export * from './core/bpString'
 export * from './sources'
+// isEditableTarget is used by packages/website's window keydown listener, which
+// must skip the same targets the editor's own keyboard handling skips.
+export { isEditableTarget } from './common/isEditableTarget'
 // OverlayContainer is exported for tests/overlay-container.spec.ts, which tallies
 // what createEntityInfo draws per entity. EntitySprite, getSpriteData and
 // SPRITE_GENERATION_FAILED are exported for tests/sprite-data.spec.ts, which

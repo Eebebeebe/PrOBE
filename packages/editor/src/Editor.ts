@@ -21,6 +21,7 @@ import { UIContainer } from './UI/UIContainer'
 import { Dialog } from './UI/controls/Dialog'
 import { ActionRegistry, MouseButton } from './actions'
 import { IPoint } from './types'
+import { isEditableTarget } from './common/isEditableTarget'
 
 export class Editor {
     public async init(canvas: HTMLCanvasElement, logger?: Logger): Promise<void> {
@@ -734,14 +735,12 @@ export class Editor {
 
         const keydown = (e: KeyboardEvent): void => {
             if (e.repeat) return
-            if (e.target instanceof HTMLInputElement) return
-            if (e.target instanceof HTMLTextAreaElement) return
+            if (isEditableTarget(e.target)) return
             G.actions.pressKey(e)
         }
 
         const keyup = (e: KeyboardEvent): void => {
-            if (e.target instanceof HTMLInputElement) return
-            if (e.target instanceof HTMLTextAreaElement) return
+            if (isEditableTarget(e.target)) return
             G.actions.releaseKey(e)
         }
 
