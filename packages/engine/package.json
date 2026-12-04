@@ -1,0 +1,21 @@
+{
+    "name": "@probe/engine",
+    "version": "1.0.0",
+    "description": "Runs PrOBE's parametrised blueprint programs in a sandbox",
+    "license": "MIT",
+    "type": "module",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/Eebebeebe/PrOBE.git"
+    },
+    "module": "./src/index.ts",
+    "exports": {
+        ".": "./src/index.ts"
+    },
+    "dependencies": {
+        "@probe/editor": "*"
+    },
+    "scripts": {
+        "test:unit": "vp test run"
+    }
+}

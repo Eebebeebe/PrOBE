@@ -4,6 +4,7 @@
     "license": "MIT",
     "workspaces": [
         "packages/editor",
+        "packages/engine",
         "packages/website"
     ],
     "scripts": {

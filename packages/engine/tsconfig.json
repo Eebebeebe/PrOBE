@@ -1,0 +1,11 @@
+{
+    // The engine runs in Node, a Web Worker and Docker, so like the editor's
+    // core it is checked without the DOM library. It imports only
+    // @probe/editor/core; tests/headless/engine-imports.test.ts enforces that.
+    "extends": "../../tsconfig.json",
+    "compilerOptions": {
+        "lib": ["ESNext"],
+        "types": ["typed-factorio/prototype"]
+    },
+    "include": ["src/**/*.ts"]
+}

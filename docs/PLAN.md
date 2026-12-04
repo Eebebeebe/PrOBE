@@ -521,3 +521,7 @@ after a second round trip.
 **3a.6 checked (2026-12-04).** Loaded icons are written back unchanged (`loadedIcons`), so quality and type survive for a
 loaded blueprint or book. `tests/headless/blueprint-icons.test.ts` pins that. The loss the plan describes is only for icons
 set through the editor's own map (`this.icons`), which has no quality field; it is not exercised by a loaded blueprint.
+
+**3c.1 done (2026-12-04).** `packages/engine` scaffolded: `package.json` (`@probe/engine`, depends on `@probe/editor`),
+its own `tsconfig.json` without the DOM library, a workspace entry, a Dockerfile COPY line and a lockfile update.
+`tests/headless/engine-imports.test.ts` enforces that it imports only `@probe/editor/core` or its own files.

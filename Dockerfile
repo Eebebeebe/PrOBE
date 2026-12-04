@@ -20,6 +20,7 @@ RUN npm install -g npm@12.2.3
 # Manifests first: this layer (the slow npm ci) is reused until a manifest changes.
 COPY package.json package-lock.json .npmrc .node-version ./
 COPY packages/editor/package.json packages/editor/
+COPY packages/engine/package.json packages/engine/
 COPY packages/website/package.json packages/website/
 RUN npm ci
 
