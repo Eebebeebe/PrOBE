@@ -482,3 +482,13 @@ line.
 
 **Open, needs the user:** whether the in-game comment text box itself stops typing at 500 characters or bytes. That
 can only be checked in the game's GUI, not headless.
+
+**Working assumption (2026-12-04): treat 500 bytes as the in-game limit.** The user pasted `0001 0002 … 0150`
+(749 bytes) into a blueprint description box; only `0001`…`0100` (499 bytes) arrived, so byte 500 cut the paste.
+This contradicts the earlier assumption that the GUI does not cut on typing. Other user tests kept about
+582 bytes of ä after reopening; those counts were transcribed by hand and are unverified. Consequences:
+
+- Every chunk stays at or under 400 bytes including its header, and long programs spill into the next
+  constant combinator.
+- If code appears truncated in game, check this cap first.
+- Tracked in memory as `gui-text-limit-500-bytes`.
