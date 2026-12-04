@@ -513,3 +513,7 @@ ratchet did not move.
 **3a.4 checked (2026-12-04).** The model already leaves `label` undefined for an unlabelled blueprint, and `'Blueprint'`
 is only the `name` display fallback. `tests/headless/blueprint-label.test.ts` checks the written JSON, where an undefined
 key is absent, and covers an empty label (dropped) and an unlabelled blueprint inside a book.
+
+**3a.5 checked (2026-12-04).** `Blueprint` already carries every field it does not model through `unmodelled`, and
+`parameters` and `stock_connections` are among them. `tests/headless/blueprint-passthrough.test.ts` pins both, including
+after a second round trip.
