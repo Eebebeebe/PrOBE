@@ -3,17 +3,14 @@ import F from '../UI/controls/functions'
 import { IPoint } from '../types'
 import { Entity } from '../core/Entity'
 import { Blueprint } from '../core/Blueprint'
+import { EntityPlacement, planEntityPlacement } from '../core/placement'
 import util from '../common/util'
 import { EntitySprite } from './EntitySprite'
 import { VisualizationArea } from './VisualizationArea'
 import { BlueprintContainer } from './BlueprintContainer'
 import { PaintBlueprintContainer } from './PaintBlueprintContainer'
 
-export type BlueprintEntityPlacement =
-    | { type: 'replace' }
-    | { type: 'rotate' }
-    | { type: 'create' }
-    | { type: 'blocked' }
+export type BlueprintEntityPlacement = EntityPlacement
 
 export class PaintBlueprintEntityContainer {
     private readonly pbpc: PaintBlueprintContainer
@@ -130,23 +127,12 @@ export class PaintBlueprintEntityContainer {
 
     /** Planned against the destination grid before any entity in this paste is placed. */
     public planPlacement(): BlueprintEntityPlacement {
-        const position = this.entityPosition
-        const direction = this.entity.direction
-        const grid = this.bpc.bp.entityPositionGrid
-
-        const replacement = grid.checkFastReplaceableGroup(this.entity.name, direction, position)
-        if (replacement) return { type: 'replace' }
-
-        const rotated = grid.checkSameEntityAndDifferentDirection(
+        return planEntityPlacement(
+            this.bpc.bp.entityPositionGrid,
             this.entity.name,
-            direction,
-            position
+            this.entityPosition,
+            this.entity.direction
         )
-        if (rotated) return { type: 'rotate' }
-
-        return grid.isAreaAvailable(this.entity.name, position, direction)
-            ? { type: 'create' }
-            : { type: 'blocked' }
     }
 
     /**
