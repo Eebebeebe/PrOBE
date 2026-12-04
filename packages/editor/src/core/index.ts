@@ -11,7 +11,7 @@
       - tests/headless/no-pixi.test.ts: this entry point loads while pixi.js
         cannot be imported at all.
 */
-export { Blueprint, oilOutpostSettings, getFactorioVersion } from './Blueprint'
+export { Blueprint, oilOutpostSettings, getFactorioVersion, railGridStep } from './Blueprint'
 export type { BlueprintBounds, BlueprintEvents, IOilOutpostSettings } from './Blueprint'
 export { Book } from './Book'
 export { pasteInto } from './paste'

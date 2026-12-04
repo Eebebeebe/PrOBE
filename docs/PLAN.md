@@ -525,3 +525,9 @@ set through the editor's own map (`this.icons`), which has no quality field; it 
 **3c.1 done (2026-12-04).** `packages/engine` scaffolded: `package.json` (`@probe/engine`, depends on `@probe/editor`),
 its own `tsconfig.json` without the DOM library, a workspace entry, a Dockerfile COPY line and a lockfile update.
 `tests/headless/engine-imports.test.ts` enforces that it imports only `@probe/editor/core` or its own files.
+
+**3c.2 partly done (2026-12-04).** Done: `ScriptBlueprint` (width, height, label, description, `filter_entity`, `paste` with
+rotate, flip and `on_conflict`, `to_string`), `EntityQuery` (immutable: first, all, count, filter, `set_recipe`),
+`ScriptEntity` (read-only fields and `set_recipe`), the selector aliases, and the serialisable `ScriptError` family.
+`tests/headless/engine-script-api.test.ts` covers them (14 tests). Not done yet: `FactorioApi` (`get_blueprint`,
+`recipe().rate`, `machines_for_belt`, `qualities`), `upgrade_all`, the `Engine` facade and `UpgradeResolver`.

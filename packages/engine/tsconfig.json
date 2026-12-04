@@ -7,5 +7,5 @@
         "lib": ["ESNext"],
         "types": ["typed-factorio/prototype"]
     },
-    "include": ["src/**/*.ts"]
+    "include": ["src/**/*.ts", "../editor/src/global.d.ts", "../editor/core-runtime.d.ts"]
 }
