@@ -1,5 +1,16 @@
 interface IToastsOptions {
+    /**
+     * Rendered as HTML unless `textContent` is set. Callers that pass markup on
+     * purpose (the `<br>` line breaks in the error and welcome toasts) rely on
+     * that default.
+     */
     text: string
+    /**
+     * Set for untrusted text, such as entity names read from an imported
+     * blueprint string. The text is then inserted as a plain text node, so
+     * `<img onerror=...>` shows up as characters and creates no element.
+     */
+    textContent?: boolean
     type?: 'success' | 'info' | 'warning' | 'error'
     timeout?: number
 }
@@ -37,7 +48,11 @@ export function initToasts(): (options: IToastsOptions) => void {
 
         const text = document.createElement('span')
         text.className = 'toasts-text'
-        text.innerHTML = options.text
+        if (options.textContent) {
+            text.textContent = options.text
+        } else {
+            text.innerHTML = options.text
+        }
         toast.appendChild(text)
 
         toast.classList.add(`toasts-${options.type || 'info'}`)

@@ -205,7 +205,8 @@ async function loadBp(bpOrBook: Blueprint | Book): Promise<void> {
     const warnings = getAndClearLoadWarnings()
     for (const warning of warnings) {
         console.warn(warning)
-        createToast({ text: warning, type: 'warning', timeout: 10000 })
+        // Warnings name entities and tiles taken from the imported string, so they are untrusted.
+        createToast({ text: warning, textContent: true, type: 'warning', timeout: 10000 })
     }
 }
 

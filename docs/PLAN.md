@@ -130,6 +130,8 @@ Each fix that moves `serializedHash` or the checksums is an announced fixed-poin
 
 _Done (4.1):_ `isEditableTarget()` lives in `packages/editor/src/common/isEditableTarget.ts` (unit test beside it) and is used by the keydown and keyup handlers in `Editor.ts` and by the info-panel keydown listener in `packages/website/src/index.ts`. `tests/editable-target-keys.spec.ts` covers the contenteditable case and the canvas control.
 
+_Done (4.2):_ `toasts.ts` (in `packages/website/src`, not `packages/editor/src/UI`) takes a `textContent` option that inserts plain text. The warning toasts from the loader, which name entities taken from the imported string, use it. `tests/toast-untrusted-text.spec.ts` loads a blueprint with an `<img onerror>` entity name and checks no element is created and the handler does not run. Markup callers keep the `innerHTML` default.
+
 ### Phase 5: quality and rails
 
 **Quality.** The probe is measured first.
