@@ -3,6 +3,7 @@ import {
     Blueprint,
     CollisionError,
     decode,
+    InvalidQualityError,
     InvalidRecipeError,
 } from '../../packages/editor/src/core/index'
 import { EmptyQueryError, serializeError } from '../../packages/engine/src/errors'
@@ -83,6 +84,57 @@ describe('set_recipe', () => {
         expect(() => bp.filter_entity('wooden-chest').set_recipe('electronic-circuit')).toThrow(
             InvalidRecipeError
         )
+    })
+})
+
+describe('set_recipe quality', () => {
+    // The script API has no recipe-quality getter, so the stored value is read back from the string.
+    const stored = async (bp: ScriptBlueprint): Promise<Record<string, unknown> | undefined> => {
+        const back = (await decode(await bp.to_string())) as Blueprint
+        return back.serialize().entities?.[0] as Record<string, unknown> | undefined
+    }
+    const machine = () => new ScriptBlueprint(core([{ name: 'assembling-machine-2', x: 4, y: 4 }]))
+
+    it('stores a valid quality and passes the name through unchanged', async () => {
+        const bp = machine()
+        bp.filter_entity('assembly_machine').set_recipe('electronic-circuit', 'rare')
+        const entity = await stored(bp)
+        expect(entity).toMatchObject({ recipe: 'electronic-circuit', recipe_quality: 'rare' })
+    })
+
+    it('throws InvalidQualityError for an unknown quality name', () => {
+        const bp = machine()
+        const query = bp.filter_entity('assembly_machine')
+        expect(() => query.set_recipe('electronic-circuit', 'legendery')).toThrow(
+            InvalidQualityError
+        )
+    })
+
+    it('throws InvalidQualityError for a hidden quality such as quality-unknown', () => {
+        const bp = machine()
+        expect(() =>
+            bp.filter_entity('assembly_machine').set_recipe('electronic-circuit', 'quality-unknown')
+        ).toThrow(InvalidQualityError)
+    })
+
+    it('leaves the entity unchanged when the quality is invalid', async () => {
+        const bp = machine()
+        const query = bp.filter_entity('assembly_machine')
+        query.set_recipe('electronic-circuit', 'rare')
+        expect(() => query.set_recipe('iron-gear-wheel', 'shiny')).toThrow(InvalidQualityError)
+        expect(query.first().recipe).toBe('electronic-circuit')
+        expect(await stored(bp)).toMatchObject({
+            recipe: 'electronic-circuit',
+            recipe_quality: 'rare',
+        })
+    })
+
+    it('keeps the behaviour of a call without a quality', async () => {
+        const bp = machine()
+        bp.filter_entity('assembly_machine').set_recipe('electronic-circuit')
+        const entity = await stored(bp)
+        expect(entity).toMatchObject({ recipe: 'electronic-circuit' })
+        expect('recipe_quality' in (entity ?? {})).toBe(false)
     })
 })
 
