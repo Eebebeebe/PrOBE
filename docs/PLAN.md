@@ -504,3 +504,8 @@ Result: every blueprint moves uniformly (the model re-centres it), and the only 
 default `direction: 0` fields the model adds. The sparse-index, invented-label, dropped-parameters,
 dropped-stock_connections, lost-icon-quality and active_index categories do not occur in these files, so
 their baseline is zero here. 3a.2 and later need synthetic fixtures for those cases.
+
+**3a.2 checked (2026-12-04).** `Book.serialize` already writes each entry's own slot (`slotOf`). The new
+`tests/headless/book-sparse-slots.test.ts` pins indices 0, 5, 9 with `active_index` 5 through a round trip, and
+checks that a missing index keeps its array position. The sparse-index category is zero in the corpus, so the
+ratchet did not move.
