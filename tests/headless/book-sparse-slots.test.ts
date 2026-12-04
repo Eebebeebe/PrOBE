@@ -22,7 +22,7 @@ describe('a sparse book keeps its slot indices', () => {
         } as never)
 
         const out = book.serialize()
-        expect(out.blueprints.map(e => e.index)).toEqual([0, 5, 9])
+        expect(out.blueprints?.map(e => e.index)).toEqual([0, 5, 9])
         expect(out.active_index).toBe(5)
     })
 
@@ -44,6 +44,6 @@ describe('a sparse book keeps its slot indices', () => {
             active_index: 0,
         } as never)
 
-        expect(book.serialize().blueprints.map(e => e.index)).toEqual([0, 4])
+        expect(book.serialize().blueprints?.map(e => e.index)).toEqual([0, 4])
     })
 })
