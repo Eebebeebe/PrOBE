@@ -564,3 +564,15 @@ worker, bundled by `scripts/build-engine-worker.mjs` to `packages/engine/dist`, 
 both transports: describe, run with logs before the result, thrown error name and message, the timeout (under 1500 ms for a
 1000 ms limit, measured after the worker has started), and a run after the timeout. `engine-imports.test.ts` now allows
 `worker_threads` in `node-transport.ts` and `worker-entry.ts` only.
+
+**Phase 3c follow-up (2026-12-05).** Done, each with its own commit:
+
+- 3c.4: `host.ts` turns a missing `instance()`, a top-level throw, and a compile error into `ScriptError`s; a missing `gui()` describes as `{}`.
+- 3c.3: a reserved `quality` parameter type (non-hidden qualities only).
+- 3c.7 hardening: `sandbox-globals.ts` removes the listed web and network globals in the worker, and a test checks every listed name is undefined. The Node worker is still not a security boundary; the browser worker (4.4) must repeat the removal.
+- 3c.2: `UpgradeResolver`, `ScriptEntity.upgrade`, `EntityQuery.upgrade_all` (an underground downgrade that would unpair throws `IncompatibleUpgradeError`); `qualities()`, `belt(name).throughput`, `recipe(name).rate(machine)` at quality normal; `set_recipe` quality validation.
+- 3c.2 fix: the `belt` selector alias compared names, not types, so `filter_entity('belt')` matched no fast, express or turbo belt. It now compares types.
+- 3c.1 facade: `Engine`, `BookHandle`, `listPrograms`, `saveProgram` (round-trip checked), `NotABookError`.
+- 3c.5: the example runs through `Engine` on a new fixture, `tests/__fixtures__/books/basic-builder-program.txt`, generated from `basic-builder.txt`, which is unchanged. The stored program sets the recipe on every assembler (`filter_entity(...).set_recipe`), not `first()`, so that the copy check holds for both assemblers.
+
+Still open in 3c: the oracle follow-ups (3c.0 spike S1, 3c.6 game import), which need `FACTORIO_BIN`; the quality multipliers (5.Q1, decision D10).
