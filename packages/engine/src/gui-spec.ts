@@ -27,8 +27,13 @@ export class ParamTypeRegistry {
     }
 }
 
-/** The built-in types: belts, and the recipes an assembling machine can craft. */
+/** The built-in types: belts, the recipes an assembling machine can craft, and qualities. */
 export function defaultParamTypes(): ParamTypeRegistry {
+    // Hidden qualities (quality-unknown) are not ones a player can pick.
+    const qualities = Object.values(FD.qualities)
+        .filter(q => q !== undefined && q.hidden !== true)
+        .map(q => q?.name ?? '')
+        .sort()
     const belts = Object.values(FD.entities)
         .filter(e => e?.type === 'transport-belt')
         .map(e => e?.name ?? '')
@@ -53,6 +58,10 @@ export function defaultParamTypes(): ParamTypeRegistry {
         .register('assembly_machine_recipe', {
             options: () => recipes,
             validate: value => typeof value === 'string' && recipes.includes(value),
+        })
+        .register('quality', {
+            options: () => qualities,
+            validate: value => typeof value === 'string' && qualities.includes(value),
         })
 }
 

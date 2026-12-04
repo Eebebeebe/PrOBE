@@ -42,6 +42,44 @@ describe('validateSpec', () => {
     })
 })
 
+describe('quality type', () => {
+    const qualitySpec = { q: { type: 'quality' } }
+
+    it('is a known type that validates a spec', () => {
+        expect(validateSpec(qualitySpec, defaultParamTypes())).toEqual(qualitySpec)
+    })
+
+    it('accepts a valid quality name', () => {
+        expect(fieldsToArgs(qualitySpec, { q: 'rare' }, defaultParamTypes())).toEqual({
+            q: 'rare',
+        })
+    })
+
+    it('rejects an unknown quality name with GuiSpecError', () => {
+        expect(() =>
+            fieldsToArgs(qualitySpec, { q: 'no-such-quality' }, defaultParamTypes())
+        ).toThrow(GuiSpecError)
+    })
+
+    it('rejects a missing quality value with GuiSpecError', () => {
+        expect(() => fieldsToArgs(qualitySpec, {}, defaultParamTypes())).toThrow(GuiSpecError)
+    })
+
+    it('offers the non-hidden qualities', () => {
+        const [field] = specToFields(qualitySpec, defaultParamTypes())
+        expect(field?.options).toEqual(expect.arrayContaining(['normal', 'uncommon', 'legendary']))
+        expect(field?.options).not.toContain('quality-unknown')
+    })
+
+    it('round-trips a quality through specToFields and fieldsToArgs', () => {
+        const types = defaultParamTypes()
+        const [field] = specToFields(qualitySpec, types)
+        const value = field?.options[0] ?? ''
+        expect(value).not.toBe('')
+        expect(fieldsToArgs(qualitySpec, { q: value }, types)).toEqual({ q: value })
+    })
+})
+
 describe('specToFields', () => {
     it('offers the belts and the assembling-machine recipes', () => {
         const fields = specToFields(spec, defaultParamTypes())
