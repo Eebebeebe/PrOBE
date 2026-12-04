@@ -492,3 +492,8 @@ This contradicts the earlier assumption that the GUI does not cut on typing. Oth
   constant combinator.
 - If code appears truncated in game, check this cap first.
 - Tracked in memory as `gui-text-limit-500-bytes`.
+
+**3b.8 measured (2026-12-04, Node, 10 000 `createEntity` calls, 4 runs alternating).** Recorded: 48, 25 ms;
+bypassed: 31, 35 ms. Undo stack: 1000 steps recorded (the history cap), 0 bypassed. Heap readings swung by
+about 20 MB between runs with no clear pattern, so memory is not resolved by this crude check. A proper
+measurement needs `--expose-gc` and a larger block.
