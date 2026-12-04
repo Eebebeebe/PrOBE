@@ -22,6 +22,7 @@ import {
     InvalidRecipeError,
 } from './errors'
 import { coreSettings } from './config'
+import { craftingSpeed } from './rates'
 import FD, {
     ColorWithAlpha,
     getCircuitConnector,
@@ -1574,7 +1575,7 @@ export class Entity extends EventEmitter<EntityEvents> {
             if (item === undefined || !isModule(item)) return sum
             return sum + (item.effect?.speed ?? 0)
         }, 0)
-        return base * (1 + bonus)
+        return craftingSpeed(base, bonus)
     }
 
     /** Paste relevant data from source entity */
