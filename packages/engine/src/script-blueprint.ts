@@ -53,6 +53,11 @@ export class ScriptBlueprint {
         return this.bounds().height
     }
 
+    /** How many entities the blueprint holds. */
+    public get entity_count(): number {
+        return this.#bp.entities.size
+    }
+
     public get label(): string | undefined {
         return this.#bp.label
     }

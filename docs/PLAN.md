@@ -537,3 +537,9 @@ the `Engine` facade and `UpgradeResolver`.
 **3c.3 done (2026-12-04).** `packages/engine/src/gui-spec.ts`: `ParamTypeRegistry`, the built-in `belt_type` and
 `assembly_machine_recipe` types, `validateSpec`, `specToFields` and `fieldsToArgs`, with `GuiSpecError` in `errors.ts`.
 `tests/headless/engine-gui-spec.test.ts` covers the example spec (8 tests).
+
+**3c.4 and 3c.5 done (2026-12-04).** `packages/engine/src/program.ts` (`Program`), `sandbox.ts` (`Sandbox` interface and
+`InProcessSandbox`, which compiles with `new Function` and is for tests only). `run` enforces `maxEntities` with `LimitError`,
+collects `console.log` output, and refuses a non-blueprint result or a program that does not compile. The user's example
+program runs end to end in `tests/headless/engine-sandbox.test.ts` (7 tests): it fills a yellow belt with 10 copies of the
+block. That test uses a synthetic block book; running it on `tests/__fixtures__/books/basic-builder.txt` is still open.

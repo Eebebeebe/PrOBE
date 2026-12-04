@@ -42,3 +42,6 @@ export class UnknownPrototypeError extends ScriptError {}
 
 /** A GUI spec that does not describe its inputs, or a value that does not fit its declared type. */
 export class GuiSpecError extends ScriptError {}
+
+/** A program went past a limit the host set, such as the entity cap. */
+export class LimitError extends ScriptError {}
