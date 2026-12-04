@@ -543,3 +543,10 @@ the `Engine` facade and `UpgradeResolver`.
 collects `console.log` output, and refuses a non-blueprint result or a program that does not compile. The user's example
 program runs end to end in `tests/headless/engine-sandbox.test.ts` (7 tests): it fills a yellow belt with 10 copies of the
 block. That test uses a synthetic block book; running it on `tests/__fixtures__/books/basic-builder.txt` is still open.
+
+**3c.6 partly done (2026-12-04).** `packages/engine/src/chunk-codec.ts`: `encodeProgram` splits a program into
+`//#probe i/n` chunks of at most 400 bytes including the header, at line ends where possible and never inside a
+character. `decodeProgram` puts them back in header order, throws `CodeIntegrityError` for a missing or repeated chunk,
+warns when there are no headers, and flags a chunk that is exactly 500 bytes or has a broken character.
+`tests/headless/engine-chunk-codec.test.ts` covers it (12 tests). Not done: `CodeStore` (reading and writing the
+`#code` book, the sha256 tag on the first combinator, and the book-level checks in section 11).

@@ -45,3 +45,6 @@ export class GuiSpecError extends ScriptError {}
 
 /** A program went past a limit the host set, such as the entity cap. */
 export class LimitError extends ScriptError {}
+
+/** The stored #code chunks do not add up to a program: a chunk is missing or repeated. */
+export class CodeIntegrityError extends ScriptError {}
