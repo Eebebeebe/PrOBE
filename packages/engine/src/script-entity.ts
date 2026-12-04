@@ -43,4 +43,16 @@ export class ScriptEntity {
     public set_recipe(recipe: string, quality?: string): void {
         this.#entity.setRecipe(recipe, quality)
     }
+
+    /**
+     * Changes this entity into the prototype `to`, in place, through the core's
+     * setName. The target must be in the same fast-replace group and footprint,
+     * so a belt cannot become a splitter: that throws IncompatibleUpgradeError.
+     * The quality is kept unless `quality` is given. An underground takes its
+     * partner along, as the game does.
+     */
+    public upgrade(to: string, quality?: string): void {
+        this.#entity.setName(to)
+        if (quality !== undefined) this.#entity.quality = quality
+    }
 }
