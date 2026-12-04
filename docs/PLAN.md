@@ -509,3 +509,7 @@ their baseline is zero here. 3a.2 and later need synthetic fixtures for those ca
 `tests/headless/book-sparse-slots.test.ts` pins indices 0, 5, 9 with `active_index` 5 through a round trip, and
 checks that a missing index keeps its array position. The sparse-index category is zero in the corpus, so the
 ratchet did not move.
+
+**3a.4 checked (2026-12-04).** The model already leaves `label` undefined for an unlabelled blueprint, and `'Blueprint'`
+is only the `name` display fallback. `tests/headless/blueprint-label.test.ts` checks the written JSON, where an undefined
+key is absent, and covers an empty label (dropped) and an unlabelled blueprint inside a book.
