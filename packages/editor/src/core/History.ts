@@ -200,6 +200,11 @@ export class History {
     private activeTransaction: Transaction | undefined
     private transactionHistory: Transaction[] = []
 
+    /** Above zero inside withoutRecording: transactions opened there are applied but not stored. */
+    private suspendDepth = 0
+    /** Whether the open transaction was started under withoutRecording. */
+    private activeUnrecorded = false
+
     /** Removes all history entries */
     public reset(): void {
         this.historyIndex = 0
@@ -311,11 +316,27 @@ export class History {
         return this.activeTransaction
     }
 
+    /**
+     * Runs `fn` with its changes applied but not stored in the undo history.
+     * Those changes cannot be undone, and undoing an earlier step can restore
+     * values they overwrote, so use it only for building a fresh blueprint.
+     * A transaction already open before the call is still recorded.
+     */
+    public withoutRecording<T>(fn: () => T): T {
+        this.suspendDepth += 1
+        try {
+            return fn()
+        } finally {
+            this.suspendDepth -= 1
+        }
+    }
+
     public startTransaction(text?: string, applyImmediate = true): boolean {
         this.transactionCount += 1
 
         if (this.activeTransaction === undefined) {
             this.activeTransaction = new Transaction(text, applyImmediate)
+            this.activeUnrecorded = this.suspendDepth > 0
             return true
         } else {
             return false
@@ -330,7 +351,16 @@ export class History {
         this.transactionCount -= 1
 
         if (this.transactionCount === 0) {
-            if (this.openTransaction.empty()) return false
+            if (this.openTransaction.empty()) {
+                // Drop it, so the next startTransaction opens a fresh one with its own text and recording state.
+                this.activeTransaction = undefined
+                return false
+            }
+            if (this.activeUnrecorded) {
+                this.openTransaction.apply()
+                this.activeTransaction = undefined
+                return true
+            }
             while (this.transactionHistory.length > this.historyIndex) {
                 this.transactionHistory.pop()
             }

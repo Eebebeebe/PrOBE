@@ -479,6 +479,15 @@ class Blueprint extends EventEmitter<BlueprintEvents> {
         this.history.commitTransaction()
     }
 
+    /**
+     * Runs `fn` against this blueprint without recording its changes in the
+     * undo history (see History.withoutRecording). For scripts that build a
+     * fresh blueprint, where the undo steps would only cost memory.
+     */
+    public withoutHistory<T>(fn: () => T): T {
+        return this.history.withoutRecording(fn)
+    }
+
     public fastReplaceEntity(name: string, direction: number, position: IPoint): boolean {
         const entity = this.entityPositionGrid.checkFastReplaceableGroup(name, direction, position)
 
