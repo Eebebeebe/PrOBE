@@ -97,3 +97,101 @@ describe('machines_for_belt', () => {
         ).toThrow(InvalidRecipeError)
     })
 })
+
+/*
+    Plan 3c.2, quality-free part. Hand checks, from data.json:
+    - belt speed x 60 ticks x 4 items per tile per lane x 2 lanes = speed x 480.
+      transport-belt 0.03125 -> 15/s; fast-transport-belt 0.0625 -> 30/s;
+      express-transport-belt 0.09375 -> 45/s.
+    - rate = crafting_speed / energy_required x amount. electronic-circuit has no
+      energy_required (0.5 s), output 1. assembling-machine-1 speed 0.5 -> 1/s;
+      assembling-machine-2 speed 0.75 -> 1.5/s.
+    - advanced-circuit energy 6 s, output 1: assembling-machine-2 -> 0.75 / 6 = 0.125/s.
+    - iron-gear-wheel has no energy_required (0.5 s), output 1: assembling-machine-1 -> 1/s.
+    - electronic-circuit on a yellow belt with assembling-machine-1: 15 / 1 = 15 machines.
+*/
+describe('qualities', () => {
+    it('lists the pickable qualities from normal up, without quality-unknown', () => {
+        expect(new FactorioApi().qualities()).toEqual([
+            'normal',
+            'uncommon',
+            'rare',
+            'epic',
+            'legendary',
+        ])
+    })
+})
+
+describe('belt', () => {
+    const api = new FactorioApi()
+
+    it('gives the yellow belt 15 items per second', () => {
+        expect(api.belt('transport-belt').throughput).toBe(15)
+    })
+
+    it('gives the fast belt 30 items per second', () => {
+        expect(api.belt('fast-transport-belt').throughput).toBe(30)
+    })
+
+    it('gives the express belt 45 items per second', () => {
+        expect(api.belt('express-transport-belt').throughput).toBe(45)
+    })
+
+    it('keeps the name it was asked for', () => {
+        expect(api.belt('transport-belt').name).toBe('transport-belt')
+    })
+
+    it('throws UnknownPrototypeError for something that is not a transport belt', () => {
+        expect(() => api.belt('wooden-chest')).toThrow(UnknownPrototypeError)
+        expect(() => api.belt('underground-belt')).toThrow(UnknownPrototypeError)
+    })
+
+    it('throws UnknownPrototypeError for a name the game data does not have', () => {
+        expect(() => api.belt('no-such-belt')).toThrow(UnknownPrototypeError)
+    })
+})
+
+describe('recipe(name).rate(machine)', () => {
+    const api = new FactorioApi()
+
+    it('gives electronic circuits 1.5 per second from an assembling-machine-2', () => {
+        expect(api.recipe('electronic-circuit').rate('assembling-machine-2')).toBe(1.5)
+    })
+
+    it('gives electronic circuits 1 per second from an assembling-machine-1', () => {
+        expect(api.recipe('electronic-circuit').rate('assembling-machine-1')).toBe(1)
+    })
+
+    it('gives advanced circuits 0.125 per second from an assembling-machine-2', () => {
+        expect(api.recipe('advanced-circuit').rate('assembling-machine-2')).toBe(0.125)
+    })
+
+    it('gives iron gear wheels 1 per second from an assembling-machine-1', () => {
+        expect(api.recipe('iron-gear-wheel').rate('assembling-machine-1')).toBe(1)
+    })
+
+    it('agrees with machines_for_belt: 15 / 1 = 15 assembling-machine-1s on a yellow belt', () => {
+        expect(
+            api.machines_for_belt('transport-belt', 'electronic-circuit', 'assembling-machine-1')
+        ).toBe(15)
+    })
+
+    it('throws UnknownPrototypeError for a recipe the game data does not have', () => {
+        expect(() => api.recipe('no-such-recipe')).toThrow(UnknownPrototypeError)
+    })
+
+    it('throws UnknownPrototypeError for a machine that is not a crafting machine', () => {
+        expect(() => api.recipe('electronic-circuit').rate('wooden-chest')).toThrow(
+            UnknownPrototypeError
+        )
+        expect(() => api.recipe('electronic-circuit').rate('transport-belt')).toThrow(
+            UnknownPrototypeError
+        )
+    })
+
+    it('throws InvalidRecipeError for a machine that cannot craft the recipe', () => {
+        expect(() => api.recipe('uranium-processing').rate('assembling-machine-2')).toThrow(
+            InvalidRecipeError
+        )
+    })
+})

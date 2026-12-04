@@ -39,7 +39,7 @@ export {
     CorruptedBlueprintStringError,
     BookWithNoBlueprintsError,
 } from './bpString'
-export { default as FD, loadData } from './factorioData'
+export { default as FD, loadData, recipeCategories } from './factorioData'
 export { coreSettings, CoreSettings } from './config'
 export {
     AmbiguousLabelError,
