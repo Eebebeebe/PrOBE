@@ -517,3 +517,7 @@ key is absent, and covers an empty label (dropped) and an unlabelled blueprint i
 **3a.5 checked (2026-12-04).** `Blueprint` already carries every field it does not model through `unmodelled`, and
 `parameters` and `stock_connections` are among them. `tests/headless/blueprint-passthrough.test.ts` pins both, including
 after a second round trip.
+
+**3a.6 checked (2026-12-04).** Loaded icons are written back unchanged (`loadedIcons`), so quality and type survive for a
+loaded blueprint or book. `tests/headless/blueprint-icons.test.ts` pins that. The loss the plan describes is only for icons
+set through the editor's own map (`this.icons`), which has no quality field; it is not exercised by a loaded blueprint.
