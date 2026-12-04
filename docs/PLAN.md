@@ -497,3 +497,10 @@ This contradicts the earlier assumption that the GUI does not cut on typing. Oth
 bypassed: 31, 35 ms. Undo stack: 1000 steps recorded (the history cap), 0 bypassed. Heap readings swung by
 about 20 MB between runs with no clear pattern, so memory is not resolved by this crude check. A proper
 measurement needs `--expose-gc` and a larger block.
+
+**3a.1 measured (2026-12-04, 13 corpus files plus basic-builder).** The raw-fidelity ratchet is
+`tests/headless/raw-fidelity.test.ts` with its baseline in `tests/__fixtures__/raw-fidelity-baseline.json`.
+Result: every blueprint moves uniformly (the model re-centres it), and the only other difference is 25 875
+default `direction: 0` fields the model adds. The sparse-index, invented-label, dropped-parameters,
+dropped-stock_connections, lost-icon-quality and active_index categories do not occur in these files, so
+their baseline is zero here. 3a.2 and later need synthetic fixtures for those cases.
