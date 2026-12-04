@@ -9,7 +9,12 @@ export default defineConfig({
         env: {
             builtin: true,
         },
-        ignorePatterns: ['packages/website/dist', 'packages/editor/src/basis', 'packages/exporter'],
+        ignorePatterns: [
+            'packages/website/dist',
+            'packages/editor/src/basis',
+            'packages/exporter',
+            'packages/engine/dist',
+        ],
         rules: {
             'constructor-super': 'error',
             'for-direction': 'error',

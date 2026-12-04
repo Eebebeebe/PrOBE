@@ -48,3 +48,6 @@ export class LimitError extends ScriptError {}
 
 /** The stored #code chunks do not add up to a program: a chunk is missing or repeated. */
 export class CodeIntegrityError extends ScriptError {}
+
+/** A program ran past the time the host allows. The worker is stopped and started again. */
+export class TimeoutError extends ScriptError {}

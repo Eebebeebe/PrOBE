@@ -556,3 +556,11 @@ book's `#code` book, one blueprint per program, one constant combinator per chun
 the first combinator's tags. `readProgram` reports `in-sync`, `from-world` or `edited-in-game`, and throws
 `CodeIntegrityError` for a missing chunk. `tests/headless/engine-code-store.test.ts` covers it (8 tests). The in-game text
 cap is handled by the 400-byte chunks, as decided on 2026-12-04.
+
+**3c.7 done (2026-12-04).** `packages/engine/src/`: `protocol.ts` (v1 messages), `worker-entry.ts` (runs in a Node
+worker, bundled by `scripts/build-engine-worker.mjs` to `packages/engine/dist`, which is git-ignored), `node-transport.ts`,
+`inline-transport.ts`, and `sandbox-client.ts`. The client serialises requests, times out a stalled request with
+`TimeoutError`, and starts a fresh worker afterwards. `tests/headless/engine-worker-protocol.test.ts` covers 6 cases over
+both transports: describe, run with logs before the result, thrown error name and message, the timeout (under 1500 ms for a
+1000 ms limit, measured after the worker has started), and a run after the timeout. `engine-imports.test.ts` now allows
+`worker_threads` in `node-transport.ts` and `worker-entry.ts` only.

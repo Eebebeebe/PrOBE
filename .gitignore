@@ -11,3 +11,5 @@ diagnostic-reports/
 playwright-report/
 test-results/
 .claude/settings.local.json
+
+packages/engine/dist

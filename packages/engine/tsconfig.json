@@ -5,7 +5,9 @@
     "extends": "../../tsconfig.json",
     "compilerOptions": {
         "lib": ["ESNext"],
-        "types": ["typed-factorio/prototype"]
+        // "node" is for worker-entry.ts and the Node transport (worker_threads).
+        // The browser worker, when it comes, gets its own entry without it.
+        "types": ["typed-factorio/prototype", "node"]
     },
     "include": ["src/**/*.ts", "../editor/src/global.d.ts", "../editor/core-runtime.d.ts"]
 }

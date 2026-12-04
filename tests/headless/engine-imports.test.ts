@@ -27,12 +27,18 @@ function importSpecifiers(file: string): string[] {
     return specs
 }
 
+/* The two files that start or run the Node worker thread may import worker_threads, and nothing else outside the engine. */
+const WORKER_THREAD_FILES = new Set(['node-transport.ts', 'worker-entry.ts'])
+
 describe('packages/engine', () => {
     it('imports only @probe/editor/core or its own files', () => {
-        const allowed = (spec: string) => spec === '@probe/editor/core' || spec.startsWith('.')
+        const allowed = (spec: string, file: string) =>
+            spec === '@probe/editor/core' ||
+            spec.startsWith('.') ||
+            (spec === 'worker_threads' && WORKER_THREAD_FILES.has(path.basename(file)))
         const offending = sourceFiles(ENGINE_SRC).flatMap(file =>
             importSpecifiers(file)
-                .filter(spec => !allowed(spec))
+                .filter(spec => !allowed(spec, file))
                 .map(spec => `${path.relative(process.cwd(), file)} imports ${spec}`)
         )
         expect(offending).toEqual([])
