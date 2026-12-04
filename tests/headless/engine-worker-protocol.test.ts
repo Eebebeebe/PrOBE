@@ -8,6 +8,8 @@ import { InlineTransport } from '../../packages/engine/src/inline-transport'
 import { NodeWorkerTransport } from '../../packages/engine/src/node-transport'
 import { SandboxClient } from '../../packages/engine/src/sandbox-client'
 import { ScriptError, TimeoutError } from '../../packages/engine/src/errors'
+import { isFromWorker } from '../../packages/engine/src/protocol'
+import { WEB_GLOBALS } from '../../packages/engine/src/sandbox-globals'
 import type { Program } from '../../packages/engine/src/program'
 
 /*
@@ -217,5 +219,67 @@ describe('engine worker protocol, in the same thread', () => {
         } finally {
             client.dispose()
         }
+    })
+})
+
+describe('engine worker: web globals and outgoing messages', () => {
+    it('leaves no listed web or network global defined inside the Node worker', async () => {
+        const client = new SandboxClient({
+            createTransport: () => new NodeWorkerTransport(WORKER_FILE),
+            dataJson,
+        })
+        const names = JSON.stringify(WEB_GLOBALS)
+        const probe: Program = {
+            name: 'probe',
+            version: 1,
+            code: `
+                function gui() { return {} }
+                function instance() {
+                    const names = ${names}
+                    console.log(JSON.stringify(names.filter(n => typeof globalThis[n] !== 'undefined')))
+                    return new Blueprint()
+                }
+            `,
+        }
+        try {
+            const result = await client.run(probe, {}, undefined, limits)
+            expect(result.logs).toEqual(['[]'])
+        } finally {
+            client.dispose()
+        }
+    }, 30_000)
+
+    it('accepts well-formed protocol v1 messages and rejects malformed ones', () => {
+        expect(isFromWorker({ v: 1, type: 'ready' })).toBe(true)
+        expect(isFromWorker({ v: 1, id: 3, type: 'log', level: 'log', text: 'hi' })).toBe(true)
+        expect(
+            isFromWorker({
+                v: 1,
+                id: 3,
+                type: 'result',
+                ok: true,
+                value: { blueprintString: '0', stats: {} },
+            })
+        ).toBe(true)
+        expect(
+            isFromWorker({
+                v: 1,
+                id: 3,
+                type: 'error',
+                error: { name: 'ScriptError', message: 'x' },
+            })
+        ).toBe(true)
+
+        expect(isFromWorker(null)).toBe(false)
+        expect(isFromWorker({ v: 2, type: 'ready' })).toBe(false)
+        expect(isFromWorker({ v: 1, type: 'unknown' })).toBe(false)
+        expect(isFromWorker({ v: 1, type: 'log', level: 'log', text: 'no id' })).toBe(false)
+        expect(isFromWorker({ v: 1, id: 1.5, type: 'log', level: 'log', text: 'x' })).toBe(false)
+        expect(
+            isFromWorker({ v: 1, id: 3, type: 'result', ok: true, value: 'not an object' })
+        ).toBe(false)
+        expect(isFromWorker({ v: 1, id: 3, type: 'error', error: { message: 'no name' } })).toBe(
+            false
+        )
     })
 })

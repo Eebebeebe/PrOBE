@@ -21,9 +21,9 @@ import { removeWebGlobals } from './sandbox-globals'
     freezing it. Every reply carries the request's id.
 */
 
-// Runs before any user code can. Globals that could not be removed are listed in
-// webGlobalsKept; the Node test transport accepts them, the browser worker must not.
-export const webGlobalsKept = removeWebGlobals().kept
+// Runs before any user code can. The tests check that no name in WEB_GLOBALS is
+// still defined inside the worker.
+removeWebGlobals()
 
 const port = parentPort
 if (port === null) throw new Error('worker-entry must run in a worker thread')

@@ -3,6 +3,7 @@
     them before any user code runs (see worker-entry.ts). Names that a runtime
     does not define are skipped, so the list can be wider than any one Node
     version. This is hygiene for the Node test transport; it is not isolation.
+    WebAssembly and performance are left in place: neither reaches the network.
 */
 
 export const WEB_GLOBALS: readonly string[] = [
@@ -27,6 +28,14 @@ export const WEB_GLOBALS: readonly string[] = [
     'SharedWorker',
     'navigator',
     'Navigator',
+    'Blob',
+    'File',
+    'crypto',
+    'Crypto',
+    'CryptoKey',
+    'SubtleCrypto',
+    'CompressionStream',
+    'DecompressionStream',
 ]
 
 export interface WebGlobalRemoval {
