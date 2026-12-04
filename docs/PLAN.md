@@ -132,6 +132,8 @@ _Done (4.1):_ `isEditableTarget()` lives in `packages/editor/src/common/isEditab
 
 _Done (4.2):_ `toasts.ts` (in `packages/website/src`, not `packages/editor/src/UI`) takes a `textContent` option that inserts plain text. The warning toasts from the loader, which name entities taken from the imported string, use it. `tests/toast-untrusted-text.spec.ts` loads a blueprint with an `<img onerror>` entity name and checks no element is created and the handler does not run. Markup callers keep the `innerHTML` default.
 
+_Done (4.4, CSP part only):_ `packages/website/public/_headers` now has `worker-src 'self' blob:`. `tests/headers-csp.test.ts` parses the header and pins that value and `script-src`. The Vite `worker: {format:'es'}` setting and the production-build worker test are not done yet.
+
 ### Phase 5: quality and rails
 
 **Quality.** The probe is measured first.
