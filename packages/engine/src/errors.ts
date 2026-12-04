@@ -51,3 +51,6 @@ export class CodeIntegrityError extends ScriptError {}
 
 /** A program ran past the time the host allows. The worker is stopped and started again. */
 export class TimeoutError extends ScriptError {}
+
+/** The string decodes, but it holds one blueprint rather than a blueprint book. */
+export class NotABookError extends ScriptError {}

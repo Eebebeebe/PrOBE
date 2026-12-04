@@ -174,3 +174,11 @@ function utf8Bytes(text: string): Uint8Array {
     }
     return out
 }
+
+/** The names of the programs stored in the book's #code book, in slot order. An absent #code book has none. */
+export function listPrograms(book: Book): string[] {
+    const code = book.entries().find(e => e.kind === 'book' && e.label === CODE_BOOK_LABEL)
+    return (code?.children ?? []).flatMap(e =>
+        e.kind === 'blueprint' && e.label !== undefined ? [e.label] : []
+    )
+}
