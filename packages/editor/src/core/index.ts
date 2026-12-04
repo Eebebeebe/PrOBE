@@ -18,6 +18,13 @@ export { pasteInto } from './paste'
 export { planEntityPlacement } from './placement'
 export type { EntityPlacement } from './placement'
 export { flipBlueprint, rotateBlueprint } from './transform'
+export {
+    beltItemsPerSecond,
+    craftingSpeed,
+    craftsPerSecond,
+    itemsPerSecond,
+    machinesForBelt,
+} from './rates'
 export type { OnConflict, PasteOptions, PasteResult } from './paste'
 export type { PasteConflict } from './errors'
 export type { AddOptions, BookEntryInfo, BookEntryKind, FindOptions } from './Book'

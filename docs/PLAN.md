@@ -529,5 +529,7 @@ its own `tsconfig.json` without the DOM library, a workspace entry, a Dockerfile
 **3c.2 partly done (2026-12-04).** Done: `ScriptBlueprint` (width, height, label, description, `filter_entity`, `paste` with
 rotate, flip and `on_conflict`, `to_string`), `EntityQuery` (immutable: first, all, count, filter, `set_recipe`),
 `ScriptEntity` (read-only fields and `set_recipe`), the selector aliases, and the serialisable `ScriptError` family.
-`tests/headless/engine-script-api.test.ts` covers them (14 tests). Not done yet: `FactorioApi` (`get_blueprint`,
-`recipe().rate`, `machines_for_belt`, `qualities`), `upgrade_all`, the `Engine` facade and `UpgradeResolver`.
+`tests/headless/engine-script-api.test.ts` covers them (14 tests). Also done: `FactorioApi.get_blueprint` (copies, `#code` hidden, not-found error) and
+`machines_for_belt` (electronic circuits in an assembling-machine-2 on a yellow belt: exactly 10), in
+`tests/headless/engine-factorio-api.test.ts` (8 tests). Not done yet: `recipe().rate`, `qualities`, `upgrade_all`,
+the `Engine` facade and `UpgradeResolver`.

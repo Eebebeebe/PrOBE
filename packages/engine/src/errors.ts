@@ -36,3 +36,6 @@ export function serializeError(e: unknown): { name: string; message: string; lin
     if (e instanceof Error) return { name: e.name, message: e.message }
     return { name: 'Error', message: String(e) }
 }
+
+/** A name that is not a belt, machine or recipe in the loaded data, or the wrong kind of prototype. */
+export class UnknownPrototypeError extends ScriptError {}
