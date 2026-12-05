@@ -125,7 +125,27 @@ export class SandboxClient implements Sandbox {
                 this.#transport = transport
                 transport.onMessage(message => this.receive(transport, message))
                 this.#ready = new Promise<void>((resolve, reject) => {
-                    this.#readyCallbacks = { resolve, reject }
+                    // A worker that never reports ready is stopped on the same clock as a
+                    // stalled request, so a broken start cannot hang the caller forever.
+                    const startTimer = setTimeout(() => {
+                        if (this.#transport !== transport) return
+                        reject(
+                            new TimeoutError(
+                                `the sandbox worker did not start within ${this.#timeoutMs} ms`
+                            )
+                        )
+                        this.dispose()
+                    }, this.#timeoutMs)
+                    this.#readyCallbacks = {
+                        resolve: () => {
+                            clearTimeout(startTimer)
+                            resolve()
+                        },
+                        reject: error => {
+                            clearTimeout(startTimer)
+                            reject(error)
+                        },
+                    }
                 })
                 transport.send({ v: PROTOCOL_VERSION, type: 'init', dataJson: text })
             }
