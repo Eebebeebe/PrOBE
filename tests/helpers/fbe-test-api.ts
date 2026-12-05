@@ -42,6 +42,14 @@ export interface TestFilterSlot extends Omit<TestFilter, 'name'> {
     name: string | undefined
 }
 
+/** One entry of the settings pane's blueprint label list. See packages/website/src/bookLabels.ts. */
+export interface BookLabelEntry {
+    index: number
+    label: string
+    depth: number
+    active: boolean
+}
+
 export interface FbeTestApi {
     getBlueprintOrBookFromSource: (source: string) => Promise<BlueprintOrBook>
     loadBp: (bp: unknown) => Promise<void>
@@ -58,6 +66,10 @@ export interface FbeTestApi {
     runProgram: (name: string) => Promise<void>
     /** Hides the code drawer if it has been created; a no-op otherwise. */
     closeCodePanel: () => Promise<void>
+    /** The text in the code drawer's editor, undefined before it was first opened. See tests/program-roundtrip.spec.ts. */
+    codePanelText: () => Promise<string | undefined>
+    /** The settings pane's label list for the loaded book: one entry per blueprint, the open one active. */
+    blueprintLabels: () => BookLabelEntry[] | undefined
     /**
      * Opens the program parameter dialog for a spec. Resolves to the args on OK,
      * or null on Cancel or Escape. See tests/param-dialog.spec.ts.

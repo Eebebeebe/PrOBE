@@ -28,6 +28,7 @@ import { initToasts } from './toasts'
 import { initSettingsPane } from './settingsPane'
 import { storedJson } from './storage'
 import { BookSession } from './BookSession'
+import { blueprintLabels } from './bookLabels'
 import { ParamDialog } from './paramDialog'
 import { defaultParamTypes } from '@probe/engine/gui-spec'
 import type { GuiSpec } from '@probe/engine/gui-spec'
@@ -136,6 +137,12 @@ for (const p of params) {
 
 let changeBookForIndexSelector: (bpOrBook: Book | Blueprint) => void
 
+/** Re-marks the active blueprint in the settings pane's label list. A bare blueprint has none. */
+function refreshBookLabels(): void {
+    const book = programSession.book
+    if (book !== undefined) changeBookForIndexSelector(book)
+}
+
 editor
     .init(CANVAS, createToast)
     .then(() => {
@@ -147,9 +154,14 @@ editor
         registerActions()
 
         const changeBookIndex = async (index: number): Promise<void> => {
-            // The settings pane only shows a book index selector while a book is
-            // loaded; BookSession.selectBlueprint refuses otherwise.
-            await editor.loadBlueprint(programSession.selectBlueprint(index))
+            // The settings pane only shows the label list while a book is loaded;
+            // BookSession.selectBlueprint refuses otherwise.
+            try {
+                await editor.loadBlueprint(programSession.selectBlueprint(index))
+                refreshBookLabels()
+            } catch (error) {
+                createErrorMessage('Could not open that blueprint.', error)
+            }
         }
         changeBookForIndexSelector = initSettingsPane(editor, changeBookIndex).changeBook
 
@@ -282,21 +294,33 @@ const openParamDialog = (spec: GuiSpec): Promise<Record<string, unknown> | null>
     so the engine's host code stays out of the startup bundle.
 */
 let programController: import('./programController').ProgramController | undefined
-const runProgramInBook = async (name: string): Promise<void> => {
+const getProgramController = async (): Promise<import('./programController').ProgramController> => {
     if (programController === undefined) {
         const { ProgramController } = await import('./programController')
         programController = new ProgramController({
             session: programSession,
             openDialog: openParamDialog,
             openInEditor: async text => loadBp(await getBlueprintOrBookFromSource(text)),
-            onBookChanged: () => {
-                const book = programSession.book
-                if (book !== undefined) changeBookForIndexSelector(book)
-            },
+            onBookChanged: refreshBookLabels,
             limits: { maxEntities: 10_000 },
         })
     }
-    await programController.run(name)
+    return programController
+}
+
+const runProgramInBook = async (name: string): Promise<void> => {
+    await (await getProgramController()).run(name)
+}
+
+/*
+    The code drawer's store bar (PLAN.md 4.8): Save code writes the drawer's text into the
+    loaded book as a program, and Load code reads one back. The controller is created on
+    first use, as for Run.
+*/
+const codeStoreActions: import('./codePanel').CodeStoreActions = {
+    programNames: async () => (await getProgramController()).listPrograms(),
+    save: async (name, code) => (await getProgramController()).saveCode(name, code),
+    load: async name => (await getProgramController()).loadCode(name),
 }
 
 const testApi = {
@@ -311,7 +335,21 @@ const testApi = {
     /*
         Opens the code drawer with `text`, or closes it. See tests/code-panel.spec.ts.
     */
-    openCodePanel: (text: string) => import('./codePanel').then(m => m.openCodePanel(text)),
+    openCodePanel: (text: string) =>
+        import('./codePanel').then(m => m.openCodePanel(text, codeStoreActions)),
+    /*
+        The text in the code drawer's editor, or undefined when it was never opened. See
+        tests/program-roundtrip.spec.ts.
+    */
+    codePanelText: async () => (await import('./codePanel')).codePanelText(),
+    /*
+        The label list the settings pane shows for the loaded book: one per blueprint, with the
+        open one marked. See tests/program-roundtrip.spec.ts.
+    */
+    blueprintLabels: () => {
+        const book = programSession.book
+        return book === undefined ? undefined : blueprintLabels(book.entries(), book.activeIndex)
+    },
     closeCodePanel: () => import('./codePanel').then(m => m.closeCodePanel()),
     /*
         Opens the program parameter dialog for a spec, and resolves with the args
@@ -385,6 +423,7 @@ const testApi = {
     programSession,
     selectBookIndex: async (index: number) => {
         await editor.loadBlueprint(programSession.selectBlueprint(index))
+        refreshBookLabels()
     },
     /*
         The blueprint string a copy would put on the clipboard, which for a loaded
@@ -783,7 +822,7 @@ function registerActions(): void {
             !(e.ctrlKey || e.metaKey || e.altKey || e.shiftKey)
         ) {
             // The code drawer (PLAN.md 4.5). C is unbound; Ctrl/Cmd+C is copy.
-            void import('./codePanel').then(m => m.toggleCodePanel())
+            void import('./codePanel').then(m => m.toggleCodePanel(codeStoreActions))
         }
     })
 

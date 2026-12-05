@@ -1,6 +1,7 @@
 import { GUI } from 'dat.gui'
 import EDITOR, { Blueprint, Book, GridPattern, Editor, FD, localisedName } from '@probe/editor'
 import { storedJson } from './storage'
+import { blueprintLabels } from './bookLabels'
 
 GUI.TEXT_CLOSED = 'Close Settings'
 GUI.TEXT_OPEN = 'Open Settings'
@@ -11,7 +12,7 @@ const isDarkColor = (color: number): boolean => color === COLOR_DARK
 
 export function initSettingsPane(
     editor: Editor,
-    changeBookIndex: (index: number) => void
+    changeBookIndex: (index: number) => void | Promise<void>
 ): {
     changeBook: (bpOrBook: Book | Blueprint) => void
 } {
@@ -36,54 +37,55 @@ export function initSettingsPane(
 
     document.body.appendChild(gui.domElement)
 
-    const guiBPIndex = gui
-        .add({ bpIndex: 0 }, 'bpIndex', 0, 0, 1)
-        .name('BP Book Index')
-        .onFinishChange((index: number) => openBookIndex(index))
+    /*
+        The blueprints of the loaded book, one label each (PLAN.md 4.8). It replaces the
+        BP Book Index slider. Clicking a label goes through changeBookIndex, the same
+        path the slider took. The folder is the first control, as the slider was.
+    */
+    const bookFolder = gui.addFolder('Blueprints in book')
+    bookFolder.open()
+    const bookFolderList = bookFolder.domElement.querySelector('ul')
+    if (bookFolderList === null) throw new Error('dat.gui folder has no list element')
+    const labelsItem = document.createElement('li')
+    labelsItem.className = 'blueprint-labels'
+    bookFolderList.appendChild(labelsItem)
+    // dat.gui places each folder inside a row element; hiding the row hides the folder.
+    const bookFolderRow = bookFolder.domElement.parentElement ?? bookFolder.domElement
 
-    // Picking an index always opens a blueprint, so the "none open" label goes.
-    const openBookIndex = (index: number): void => {
-        guiBPIndex.name('BP Book Index')
-        changeBookIndex(index)
-    }
-
-    // Allow arrow keys to increment/decrement the BP Book Index input
-    const bpIndexInput = guiBPIndex.domElement.querySelector('input')
-    if (bpIndexInput) {
-        bpIndexInput.addEventListener('keydown', (e: KeyboardEvent) => {
-            if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
-                e.preventDefault()
-                const current = Number(bpIndexInput.value) || 0
-                const delta = e.key === 'ArrowUp' ? 1 : -1
-                // dat.gui's NumberController stores its bounds on __min/__max;
-                // the published GUIController types don't expose them.
-                const bounds = guiBPIndex as unknown as {
-                    __min: number
-                    __max: number
-                }
-                const newVal = Math.max(bounds.__min, Math.min(bounds.__max, current + delta))
-                guiBPIndex.setValue(newVal)
-                openBookIndex(newVal)
+    const renderBlueprintLabels = (book: Book | undefined): void => {
+        labelsItem.replaceChildren()
+        if (book === undefined) {
+            bookFolderRow.style.display = 'none'
+            return
+        }
+        bookFolderRow.style.display = ''
+        const labels = blueprintLabels(book.entries(), book.activeIndex)
+        if (labels.length === 0) {
+            const empty = document.createElement('p')
+            empty.className = 'blueprint-labels-empty'
+            empty.textContent = 'This book has no blueprints.'
+            labelsItem.append(empty)
+            return
+        }
+        for (const item of labels) {
+            const button = document.createElement('button')
+            button.type = 'button'
+            button.className = 'blueprint-label'
+            button.style.paddingLeft = `${6 + item.depth * 12}px`
+            button.textContent = item.label === '' ? `(blueprint ${item.index + 1})` : item.label
+            if (item.active) {
+                button.classList.add('active')
+                button.setAttribute('aria-current', 'true')
             }
-        })
+            button.addEventListener('click', () => {
+                void changeBookIndex(item.index)
+            })
+            labelsItem.append(button)
+        }
     }
 
     const changeBook = (bpOrBook: Book | Blueprint): void => {
-        if (bpOrBook instanceof Book) {
-            /*
-                A book whose active slot holds no blueprint opens an empty view,
-                as the game puts only the book in the cursor. A number box cannot
-                say "none", so the label does, and the box sits on 0 ready to step.
-            */
-            const active = bpOrBook.activeIndex
-            guiBPIndex
-                .name(active === undefined ? 'BP Book Index (none open)' : 'BP Book Index')
-                .max(Math.max(0, bpOrBook.lastBookIndex))
-                .setValue(active ?? 0)
-            guiBPIndex.domElement.style.visibility = 'visible'
-        } else {
-            guiBPIndex.domElement.style.visibility = 'hidden'
-        }
+        renderBlueprintLabels(bpOrBook instanceof Book ? bpOrBook : undefined)
     }
 
     if (localStorage.getItem('moveSpeed')) {

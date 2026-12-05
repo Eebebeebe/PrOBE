@@ -97,6 +97,22 @@ export class ProgramController {
         }
     }
 
+    /**
+     * Stores `code` as the program `name` in the loaded book's #code book (PLAN 4.8), replacing one
+     * with the same name. The engine reads it back and checks it is byte-identical before this resolves.
+     */
+    public async saveCode(name: string, code: string): Promise<void> {
+        const handle = new BookHandle(this.#requireBook())
+        await this.#engine.saveProgram(handle, { name, code, version: 1 })
+        this.#options.onBookChanged()
+    }
+
+    /** The source of the program `name` in the loaded book's #code book (PLAN 4.8). Rejects when there is none. */
+    public async loadCode(name: string): Promise<string> {
+        const handle = new BookHandle(this.#requireBook())
+        return (await this.#engine.readProgram(handle, name)).code
+    }
+
     /** Adds a blueprint string to the loaded book as a new blueprint. Rejects when no book is loaded. */
     public async addToBook(text: string): Promise<void> {
         const book: Book = this.#requireBook()
