@@ -1,5 +1,5 @@
 import { Book, decode, encode } from '@probe/editor/core'
-import { listPrograms, readProgram, writeProgram } from './code-store'
+import { listPrograms, readProgram, writeProgram, type StoredProgram } from './code-store'
 import { CodeIntegrityError, NotABookError } from './errors'
 import type { GuiSpec } from './gui-spec'
 import type { Program } from './program'
@@ -61,6 +61,11 @@ export class Engine {
     /** The program stored under `name` in the book's #code book, checked against its backup. Throws when there is none. */
     public async readProgram(book: BookHandle, name: string): Promise<Program> {
         return (await readProgram(book.book, name)).program
+    }
+
+    /** The program under `name` with how it was read: its status and any warnings. Throws when there is none. */
+    public async readStoredProgram(book: BookHandle, name: string): Promise<StoredProgram> {
+        return readProgram(book.book, name)
     }
 
     /** The questions a program asks, as a GuiSpec. */

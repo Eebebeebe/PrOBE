@@ -1,4 +1,5 @@
 import type { CodeEditorHandle } from './codePanelEditor'
+import { loadNotice, type ProgramStatus } from './programRun'
 
 /*
     A right-side drawer holding a text editor for a program's source (PLAN.md 4.5).
@@ -22,12 +23,27 @@ export interface CodeStoreActions {
     programNames: () => Promise<string[]>
     /** Stores `code` as the program `name` in the book. */
     save: (name: string, code: string) => Promise<void>
-    /** The source of the program `name` in the book. */
-    load: (name: string) => Promise<string>
+    /** The source of the program `name` in the book, with the status and warnings it was read with. */
+    load: (name: string) => Promise<{ code: string; status: ProgramStatus; warnings: string[] }>
 }
 
 function messageOf(error: unknown): string {
     return error instanceof Error ? error.message : String(error)
+}
+
+/**
+ * The name box's value once the book's program names are read again. The box keeps its
+ * value when that is one of `names`, and also when the user typed it (they may be typing
+ * a new name). Otherwise it becomes the first name, or empty when the book has none. An
+ * empty box gets the first name, as it always did.
+ */
+export function nameAfterRefresh(
+    current: string,
+    names: readonly string[],
+    typedByUser: boolean
+): string {
+    if (current !== '' && (typedByUser || names.includes(current))) return current
+    return names[0] ?? ''
 }
 
 export class CodePanel {
@@ -38,6 +54,8 @@ export class CodePanel {
     readonly #names: HTMLDataListElement | undefined
     readonly #status: HTMLElement | undefined
     #text = ''
+    /** Whether the name box holds something the user typed, rather than a name the panel filled in. */
+    #nameTyped = false
     #editor: CodeEditorHandle | undefined
     #editorReady: Promise<CodeEditorHandle> | undefined
 
@@ -80,6 +98,9 @@ export class CodePanel {
             const names = document.createElement('datalist')
             names.id = 'code-panel-names'
             nameInput.setAttribute('list', names.id)
+            nameInput.addEventListener('input', () => {
+                this.#nameTyped = true
+            })
 
             const saveButton = document.createElement('button')
             saveButton.type = 'button'
@@ -157,8 +178,13 @@ export class CodePanel {
                     return option
                 })
             )
-            if (this.#nameInput.value === '' && names.length > 0)
-                this.#nameInput.value = names[0] ?? ''
+            const current = this.#nameInput.value
+            const next = nameAfterRefresh(current, names, this.#nameTyped)
+            if (next !== current) {
+                this.#nameInput.value = next
+                // The panel filled this in, so it is no longer the user's own typing.
+                this.#nameTyped = false
+            }
         } catch (error) {
             this.#show(`Could not read the program names: ${messageOf(error)}`)
         }
@@ -192,9 +218,10 @@ export class CodePanel {
             return
         }
         try {
-            const text = await this.#actions.load(name)
-            await this.open(text)
-            this.#show(`Loaded "${name}" from the book.`)
+            const loaded = await this.#actions.load(name)
+            await this.open(loaded.code)
+            const notice = loadNotice(loaded.status, loaded.warnings)
+            this.#show(`Loaded "${name}" from the book. ${notice}`)
         } catch (error) {
             this.#show(`Could not load: ${messageOf(error)}`)
         }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vite-plus/test'
-import { errorMessage, toRunArgs } from './programRun'
+import { errorMessage, loadNotice, toRunArgs } from './programRun'
 
 describe('toRunArgs', () => {
     it('answers undefined for a cancelled dialog, so nothing runs', () => {
@@ -32,6 +32,30 @@ describe('errorMessage', () => {
     it('keeps markup-looking text as plain text, to be set with textContent', () => {
         expect(errorMessage(new Error('<img src=x onerror=alert(1)>'))).toBe(
             '<img src=x onerror=alert(1)>'
+        )
+    })
+})
+
+describe('loadNotice', () => {
+    it('says a program in sync with its backup is in sync', () => {
+        expect(loadNotice('in-sync', [])).toBe('Status: in sync with the backup in the book.')
+    })
+
+    it('says an edited program was edited in game', () => {
+        expect(loadNotice('edited-in-game', ['the comments differ'])).toBe(
+            'Status: edited in game, so the comments differ from the backup. Warnings: the comments differ.'
+        )
+    })
+
+    it('says a program with no backup was read from the comments', () => {
+        expect(loadNotice('from-world', [])).toBe(
+            'Status: no backup in the book, read from the comments.'
+        )
+    })
+
+    it('joins several warnings with semicolons', () => {
+        expect(loadNotice('from-world', ['one', 'two'])).toBe(
+            'Status: no backup in the book, read from the comments. Warnings: one; two.'
         )
     })
 })

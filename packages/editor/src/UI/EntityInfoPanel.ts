@@ -6,12 +6,14 @@ import FD, {
     isInserter,
     isTransportBeltConnectable,
     localisedName,
+    qualityLevel,
     recipeIngredients,
     recipeResults,
 } from '../core/factorioData'
 import G from '../common/globals'
 import util from '../common/util'
-import { Entity } from '../core/Entity'
+import { Entity, moduleEffects } from '../core/Entity'
+import { qualifiedCraftingSpeed } from '../core/rates'
 import F from './controls/functions'
 import { Panel } from './controls/Panel'
 import { styles } from './style'
@@ -177,7 +179,22 @@ export class EntityInfoPanel extends Panel {
             }
 
             consumption = consumption < -0.8 ? -0.8 : consumption
-            const newCraftingSpeed = machineData.crafting_speed * (1 + speed)
+            // The speed the rates in rates.ts give at this machine's quality, with its
+            // modules and the beacons in range each at their own quality.
+            const newCraftingSpeed = qualifiedCraftingSpeed(machineData.crafting_speed, {
+                machineLevel: qualityLevel(entity.quality),
+                modules: moduleEffects(entity.moduleList),
+                beacons: this.findNearbyBeacons(entity).flatMap(beacon =>
+                    isBeacon(beacon.entityData)
+                        ? [
+                              {
+                                  level: qualityLevel(beacon.quality),
+                                  modules: moduleEffects(beacon.moduleList),
+                              },
+                          ]
+                        : []
+                ),
+            })
             const newEnergyUsage =
                 parseInt(machineData.energy_usage.slice(0, -2)) * (1 + consumption)
 

@@ -11,7 +11,14 @@ import type { GuiSpec } from '@probe/engine'
 import type { ParamValues } from './paramDialog'
 import type { BookSession } from './BookSession'
 import { ProgramResultBox } from './programResultBox'
-import { errorMessage, toRunArgs } from './programRun'
+import { errorMessage, toRunArgs, type ProgramStatus } from './programRun'
+
+/** A stored program's source with how it was read. */
+export interface LoadedCode {
+    code: string
+    status: ProgramStatus
+    warnings: string[]
+}
 
 /*
     Runs a program stored in the loaded book (plan 4.7): reads it from the book's
@@ -107,10 +114,14 @@ export class ProgramController {
         this.#options.onBookChanged()
     }
 
-    /** The source of the program `name` in the loaded book's #code book (PLAN 4.8). Rejects when there is none. */
-    public async loadCode(name: string): Promise<string> {
+    /**
+     * The source of the program `name` in the loaded book's #code book (PLAN 4.8), with the
+     * status and warnings it was read with. Rejects when there is none.
+     */
+    public async loadCode(name: string): Promise<LoadedCode> {
         const handle = new BookHandle(this.#requireBook())
-        return (await this.#engine.readProgram(handle, name)).code
+        const stored = await this.#engine.readStoredProgram(handle, name)
+        return { code: stored.program.code, status: stored.status, warnings: stored.warnings }
     }
 
     /** Adds a blueprint string to the loaded book as a new blueprint. Rejects when no book is loaded. */

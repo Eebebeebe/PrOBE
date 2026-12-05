@@ -27,6 +27,7 @@ import EDITOR, {
 import { initToasts } from './toasts'
 import { initSettingsPane } from './settingsPane'
 import { storedJson } from './storage'
+import { isPlainKeyBound } from './keyBinding'
 import { BookSession } from './BookSession'
 import { blueprintLabels } from './bookLabels'
 import { ParamDialog } from './paramDialog'
@@ -317,6 +318,13 @@ const runProgramInBook = async (name: string): Promise<void> => {
     loaded book as a program, and Load code reads one back. The controller is created on
     first use, as for Run.
 */
+/** The key combo of every registered editor action, default or user-set. */
+function editorKeyCombos(): string[] {
+    const combos: string[] = []
+    EDITOR.forEachAction(action => combos.push(action.keyCombo))
+    return combos
+}
+
 const codeStoreActions: import('./codePanel').CodeStoreActions = {
     programNames: async () => (await getProgramController()).listPrograms(),
     save: async (name, code) => (await getProgramController()).saveCode(name, code),
@@ -819,9 +827,11 @@ function registerActions(): void {
         } else if (
             e.code === 'KeyC' &&
             !e.repeat &&
-            !(e.ctrlKey || e.metaKey || e.altKey || e.shiftKey)
+            !(e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) &&
+            !isPlainKeyBound('KeyC', editorKeyCombos())
         ) {
-            // The code drawer (PLAN.md 4.5). C is unbound; Ctrl/Cmd+C is copy.
+            // The code drawer (PLAN.md 4.5). C is unbound by default; Ctrl/Cmd+C is copy.
+            // A user who binds C to an editor action keeps that action: the drawer does not open.
             void import('./codePanel').then(m => m.toggleCodePanel(codeStoreActions))
         }
     })

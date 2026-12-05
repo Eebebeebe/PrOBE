@@ -22,7 +22,7 @@ import {
     InvalidRecipeError,
 } from './errors'
 import { coreSettings } from './config'
-import { craftingSpeed } from './rates'
+import { qualifiedCraftingSpeed, type ModuleEffects } from './rates'
 import FD, {
     ColorWithAlpha,
     getCircuitConnector,
@@ -32,6 +32,7 @@ import FD, {
     getPossibleRotations,
     isCraftingMachine,
     isQuality,
+    qualityLevel,
     isInserter,
     isLoader,
     isMiningDrill,
@@ -197,6 +198,25 @@ export interface EntityEvents {
     displayPanelIcon: [icon: ISignal | undefined]
     displayPanelText: [text: string | undefined]
     displayPanelAlwaysShow: [alwaysShow: boolean]
+}
+
+/**
+ * The rate-relevant effects of the modules in `slots`, each with its quality level.
+ * Empty slots and entries that are not modules contribute nothing.
+ */
+export function moduleEffects(slots: readonly (IModuleSlot | undefined)[]): ModuleEffects[] {
+    return slots.flatMap(slot => {
+        if (slot === undefined) return []
+        const item = FD.items[slot.name]
+        if (item === undefined || !isModule(item)) return []
+        return [
+            {
+                speed: item.effect?.speed,
+                consumption: item.effect?.consumption,
+                level: qualityLevel(slot.quality),
+            },
+        ]
+    })
 }
 
 /** Entity Base Class */
@@ -1608,17 +1628,17 @@ export class Entity extends EventEmitter<EntityEvents> {
             }))
     }
 
-    /** Crafting speed including whatever modules are in the machine, as the game counts it */
+    /**
+     * Crafting speed including whatever modules are in the machine, at the machine's
+     * own quality and each module's quality, as the rates in rates.ts count it.
+     */
     private get effectiveCraftingSpeed(): number {
         const ed = this.entityData
         const base = isCraftingMachine(ed) ? ed.crafting_speed : 1
-        const bonus = this.modules.reduce((sum, name) => {
-            if (name === undefined) return sum
-            const item = FD.items[name]
-            if (item === undefined || !isModule(item)) return sum
-            return sum + (item.effect?.speed ?? 0)
-        }, 0)
-        return craftingSpeed(base, bonus)
+        return qualifiedCraftingSpeed(base, {
+            machineLevel: qualityLevel(this.quality),
+            modules: moduleEffects(this.moduleList),
+        })
     }
 
     /** Paste relevant data from source entity */
