@@ -281,6 +281,11 @@ const testApi = {
     getBlueprintOrBookFromSource,
     loadBp,
     /*
+        Opens the code drawer with `text`, or closes it. See tests/code-panel.spec.ts.
+    */
+    openCodePanel: (text: string) => import('./codePanel').then(m => m.openCodePanel(text)),
+    closeCodePanel: () => import('./codePanel').then(m => m.closeCodePanel()),
+    /*
         Opens the program parameter dialog for a spec, and resolves with the args
         on OK or null on Cancel/Escape. See tests/param-dialog.spec.ts.
     */
@@ -744,6 +749,13 @@ function registerActions(): void {
             }
         } else if (e.key === 'Escape') {
             infoPanel.classList.remove('active')
+        } else if (
+            e.code === 'KeyC' &&
+            !e.repeat &&
+            !(e.ctrlKey || e.metaKey || e.altKey || e.shiftKey)
+        ) {
+            // The code drawer (PLAN.md 4.5). C is unbound; Ctrl/Cmd+C is copy.
+            void import('./codePanel').then(m => m.toggleCodePanel())
         }
     })
 

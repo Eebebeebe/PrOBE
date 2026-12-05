@@ -1,7 +1,8 @@
 {
     "extends": "../../tsconfig.json",
     "compilerOptions": {
-        "lib": ["ESNext", "DOM"]
+        "lib": ["ESNext", "DOM"],
+        "module": "ESNext"
     },
     "include": ["src", "../editor/src/global.d.ts"]
 }

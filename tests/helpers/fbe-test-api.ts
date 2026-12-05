@@ -46,6 +46,13 @@ export interface FbeTestApi {
     getBlueprintOrBookFromSource: (source: string) => Promise<BlueprintOrBook>
     loadBp: (bp: unknown) => Promise<void>
     /**
+     * Opens the code drawer with this text, loading the panel and CodeMirror on
+     * first use. Resolves once the editor shows it. See tests/code-panel.spec.ts.
+     */
+    openCodePanel: (text: string) => Promise<void>
+    /** Hides the code drawer if it has been created; a no-op otherwise. */
+    closeCodePanel: () => Promise<void>
+    /**
      * Opens the program parameter dialog for a spec. Resolves to the args on OK,
      * or null on Cancel or Escape. See tests/param-dialog.spec.ts.
      */

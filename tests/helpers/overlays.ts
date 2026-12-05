@@ -11,6 +11,13 @@ const CSS = `
 `
 
 /**
+ * The code drawer (PLAN.md 4.5). Deliberately not in CSS above: a spec on the
+ * drawer has to see its real geometry, so it is not click-suppressed. The
+ * drawer is `data-probe-dom-ui`, which tests/helpers can find with this.
+ */
+export const CODE_PANEL_SELECTOR = '.code-panel[data-probe-dom-ui]'
+
+/**
  * Stops the editor's DOM overlays swallowing clicks meant for the canvas -
  * issues #119 and #130.
  *
