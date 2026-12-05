@@ -277,9 +277,37 @@ const openParamDialog = (spec: GuiSpec): Promise<Record<string, unknown> | null>
     return paramDialog.open(spec)
 }
 
+/*
+    The program controller (PLAN 4.7) is loaded on first use, like the code panel,
+    so the engine's host code stays out of the startup bundle.
+*/
+let programController: import('./programController').ProgramController | undefined
+const runProgramInBook = async (name: string): Promise<void> => {
+    if (programController === undefined) {
+        const { ProgramController } = await import('./programController')
+        programController = new ProgramController({
+            session: programSession,
+            openDialog: openParamDialog,
+            openInEditor: async text => loadBp(await getBlueprintOrBookFromSource(text)),
+            onBookChanged: () => {
+                const book = programSession.book
+                if (book !== undefined) changeBookForIndexSelector(book)
+            },
+            limits: { maxEntities: 10_000 },
+        })
+    }
+    await programController.run(name)
+}
+
 const testApi = {
     getBlueprintOrBookFromSource,
     loadBp,
+    /*
+        Runs a program stored in the loaded book: asks its gui() questions in the
+        parameter dialog, then shows the result in the result box. Resolves once the
+        run has finished or failed. See tests/program-run.spec.ts.
+    */
+    runProgram: runProgramInBook,
     /*
         Opens the code drawer with `text`, or closes it. See tests/code-panel.spec.ts.
     */

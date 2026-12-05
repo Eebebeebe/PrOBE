@@ -58,6 +58,11 @@ export class Engine {
         return listPrograms(book.book)
     }
 
+    /** The program stored under `name` in the book's #code book, checked against its backup. Throws when there is none. */
+    public async readProgram(book: BookHandle, name: string): Promise<Program> {
+        return (await readProgram(book.book, name)).program
+    }
+
     /** The questions a program asks, as a GuiSpec. */
     public describe(program: Program, book?: BookHandle): Promise<GuiSpec> {
         return this.#sandbox.describe(program, book?.book)

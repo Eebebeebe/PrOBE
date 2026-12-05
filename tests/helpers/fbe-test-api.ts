@@ -50,6 +50,12 @@ export interface FbeTestApi {
      * first use. Resolves once the editor shows it. See tests/code-panel.spec.ts.
      */
     openCodePanel: (text: string) => Promise<void>
+    /**
+     * Runs the named program of the loaded book through the program controller:
+     * the parameter dialog opens, and the promise resolves once the run has
+     * finished or failed. See tests/program-run.spec.ts.
+     */
+    runProgram: (name: string) => Promise<void>
     /** Hides the code drawer if it has been created; a no-op otherwise. */
     closeCodePanel: () => Promise<void>
     /**

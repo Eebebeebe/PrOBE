@@ -1,3 +1,7 @@
 export { PROTOCOL_VERSION } from './protocol'
 export { BookHandle, Engine } from './engine'
 export type { EngineLogger, EngineOptions } from './engine'
+export { HostSandbox } from './host-sandbox'
+export type { Program } from './program'
+export type { RunLimits, RunResult, Sandbox } from './sandbox'
+export type { GuiSpec } from './gui-spec'

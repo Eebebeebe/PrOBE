@@ -455,6 +455,50 @@ html {
     gap: 8px;
 }
 /*
+    The program result box (PLAN.md 4.7). Fixed to the bottom left, above the canvas,
+    so the blueprint string it shows stays in view while the editor is used.
+*/
+.program-result {
+    position: fixed;
+    left: 16px;
+    bottom: 16px;
+    z-index: 20;
+    width: min(480px, calc(100vw - 32px));
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px 16px;
+    background: #303030;
+    color: #e6e6e6;
+    border: 1px solid #5a5a5a;
+    border-radius: 4px;
+    font-family: 'Roboto', sans-serif;
+}
+.program-result[hidden] {
+    display: none;
+}
+.program-result-title {
+    font-weight: bold;
+}
+.program-result-status {
+    margin: 0;
+    min-height: 1em;
+}
+.program-result-output {
+    font: 12px monospace;
+    resize: vertical;
+    word-break: break-all;
+}
+.program-result-output[hidden] {
+    display: none;
+}
+.program-result-buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+/*
     The code drawer (PLAN.md 4.5). It is only as wide as itself, so the canvas keeps
     every point to its left - the overlay spec checks that a click there still hits
     the canvas. Sits under the toasts (z-index 20) and above the canvas.
