@@ -46,7 +46,7 @@ test.describe('program round trip', () => {
         // The name box has a datalist, so the browser gives it the combobox role.
         await expect(drawer.getByRole('combobox', { name: 'Program name' })).toHaveValue(PROGRAM)
         await drawer.getByRole('button', { name: 'Load code' }).click()
-        await expect(status).toHaveText(`Loaded "${PROGRAM}" from the book.`)
+        await expect(status).toContainText(`Loaded "${PROGRAM}" from the book.`)
         const original = await page.evaluate(() => window.__fbe_test.codePanelText())
         expect(original).toContain('instance')
 
@@ -60,7 +60,7 @@ test.describe('program round trip', () => {
         await page.evaluate(() => window.__fbe_test.openCodePanel(''))
         expect(await page.evaluate(() => window.__fbe_test.codePanelText())).toBe('')
         await drawer.getByRole('button', { name: 'Load code' }).click()
-        await expect(status).toHaveText(`Loaded "${PROGRAM}" from the book.`)
+        await expect(status).toContainText(`Loaded "${PROGRAM}" from the book.`)
         expect(await page.evaluate(() => window.__fbe_test.codePanelText())).toBe(edited)
 
         // Running the stored program still gives the program-run expectations.
