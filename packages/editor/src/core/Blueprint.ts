@@ -499,12 +499,15 @@ class Blueprint extends EventEmitter<BlueprintEvents> {
 
         this.removeEntity(entity)
 
-        this.createEntity({
+        const replacement = this.createEntity({
             name,
             direction,
             position: entity.position,
             entity_number: entity.entityNumber,
-        }).pasteSettings(entity)
+        })
+        // The quality is the player's choice too, and the replacement comes in normal.
+        replacement.quality = entity.quality
+        replacement.pasteSettings(entity)
 
         for (const conn of connections) {
             this.wireConnections.create(conn)
