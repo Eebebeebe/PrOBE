@@ -24,7 +24,9 @@ export {
     craftsPerSecond,
     itemsPerSecond,
     machinesForBelt,
+    qualifiedCraftingSpeed,
 } from './rates'
+export type { ModuleEffects, QualifiedSpeedInputs } from './rates'
 export type { OnConflict, PasteOptions, PasteResult } from './paste'
 export type { PasteConflict } from './errors'
 export type { AddOptions, BookEntryInfo, BookEntryKind, FindOptions } from './Book'
@@ -39,7 +41,7 @@ export {
     CorruptedBlueprintStringError,
     BookWithNoBlueprintsError,
 } from './bpString'
-export { default as FD, loadData, recipeCategories } from './factorioData'
+export { default as FD, isModule, loadData, qualityLevel, recipeCategories } from './factorioData'
 export { coreSettings, CoreSettings } from './config'
 export {
     AmbiguousLabelError,

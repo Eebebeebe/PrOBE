@@ -2,10 +2,14 @@ import {
     beltItemsPerSecond,
     FD,
     InvalidRecipeError,
+    isModule,
     itemsPerSecond,
     machinesForBelt,
+    qualifiedCraftingSpeed,
+    qualityLevel,
     recipeCategories,
     type Book,
+    type ModuleEffects,
 } from '@probe/editor/core'
 import { BlueprintNotFoundError, UnknownPrototypeError } from './errors'
 import { ScriptBlueprint } from './script-blueprint'
@@ -17,15 +21,30 @@ export interface BeltInfo {
     readonly throughput: number
 }
 
+/** Options for recipe().rate(). Every field has a default that gives the answer without it. */
+export interface RateOptions {
+    /** Quality of the machine. Default 'normal'. Throws InvalidQualityError for an unknown name. */
+    quality?: string
+    /**
+     * Count the speed modules of the beacon assumed in range. Default false: the
+     * rate has no beacon effects, as before quality was modelled.
+     */
+    includeBeacons?: boolean
+    /** Speed modules in that one beacon, by name, at quality normal. Used only when includeBeacons is true. Default none. */
+    beaconModules?: readonly string[]
+    /** Quality of that beacon. Sets its distribution effectivity. Used only when includeBeacons is true. Default 'normal'. */
+    beaconQuality?: string
+}
+
 /** A recipe as a script sees it. */
 export interface RecipeInfo {
     readonly name: string
     /**
-     * Items per second of the recipe's main product, made by one machine at
-     * quality normal. Throws if the machine is not a crafting machine or cannot
-     * craft the recipe.
+     * Items per second of the recipe's main product, made by one machine. Throws
+     * if the machine is not a crafting machine or cannot craft the recipe, and
+     * InvalidQualityError for an unknown quality.
      */
-    rate(machine: string): number
+    rate(machine: string, opts?: RateOptions): number
 }
 
 /**
@@ -81,8 +100,19 @@ export class FactorioApi {
         }
         return {
             name,
-            rate: (machine: string): number => {
-                const speed = this.#crafterSpeed(name, recipePrototype, machine)
+            rate: (machine: string, opts: RateOptions = {}): number => {
+                const base = this.#crafterSpeed(name, recipePrototype, machine)
+                const speed = qualifiedCraftingSpeed(base, {
+                    machineLevel: qualityLevel(opts.quality),
+                    beacons: opts.includeBeacons
+                        ? [
+                              {
+                                  level: qualityLevel(opts.beaconQuality),
+                                  modules: (opts.beaconModules ?? []).map(moduleEffects),
+                              },
+                          ]
+                        : [],
+                })
                 return itemsPerSecond(recipePrototype, speed, mainProduct(recipePrototype))
             },
         }
@@ -92,9 +122,14 @@ export class FactorioApi {
      * How many machines of this kind fill a belt with the recipe's main product:
      * the belt rate divided by one machine's output, rounded up.
      */
-    public machines_for_belt(belt: string, recipe: string, machine: string): number {
+    public machines_for_belt(
+        belt: string,
+        recipe: string,
+        machine: string,
+        opts: RateOptions = {}
+    ): number {
         const beltRate = this.belt(belt).throughput
-        const perMachine = this.recipe(recipe).rate(machine)
+        const perMachine = this.recipe(recipe).rate(machine, opts)
         return machinesForBelt(perMachine, beltRate)
     }
 
@@ -124,6 +159,15 @@ export class FactorioApi {
         }
         return speed
     }
+}
+
+/** A module by name as the rates see it, at quality normal. Throws UnknownPrototypeError if it is not a module. */
+function moduleEffects(name: string): ModuleEffects {
+    const item = FD.items[name]
+    if (item === undefined || !isModule(item)) {
+        throw new UnknownPrototypeError(`"${name}" is not a module`)
+    }
+    return { speed: item.effect?.speed, consumption: item.effect?.consumption, level: 0 }
 }
 
 /** The result a recipe is known by: its main_product, or its only result. */
