@@ -173,6 +173,19 @@ export function localisedName(proto: { localised_name?: LocalisedString }): stri
 }
 
 /**
+ * The display name of the prototype called `name` in one of FD's maps (entities,
+ * recipes, qualities, ...). Falls back to the internal name when the data has no
+ * such prototype, so a dropdown never shows an empty label.
+ */
+export function localisedNameOf(
+    prototypes: Record<string, { localised_name?: LocalisedString } | undefined>,
+    name: string
+): string {
+    const proto = prototypes[name]
+    return proto === undefined ? name : localisedName(proto) || name
+}
+
+/**
  * Whether a recipe lets this module in. A recipe the data does not know (a
  * modded one, or a rename not yet migrated) imposes no restriction instead of
  * throwing; decode() already warns about unknown recipe names in the schema

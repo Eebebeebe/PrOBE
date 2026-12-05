@@ -46,6 +46,13 @@ export interface FbeTestApi {
     getBlueprintOrBookFromSource: (source: string) => Promise<BlueprintOrBook>
     loadBp: (bp: unknown) => Promise<void>
     /**
+     * Opens the program parameter dialog for a spec. Resolves to the args on OK,
+     * or null on Cancel or Escape. See tests/param-dialog.spec.ts.
+     */
+    openParamDialog: (
+        spec: Record<string, { type: string }>
+    ) => Promise<Record<string, unknown> | null>
+    /**
      * The website's BookSession: the blueprint on screen and the book it came
      * from, undefined for a bare blueprint. Typed narrowly here because the
      * helper cannot import the website's classes; see

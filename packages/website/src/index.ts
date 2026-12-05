@@ -22,11 +22,15 @@ import EDITOR, {
     getSpriteData,
     SPRITE_GENERATION_FAILED,
     isEditableTarget,
+    localisedNameOf,
 } from '@probe/editor'
 import { initToasts } from './toasts'
 import { initSettingsPane } from './settingsPane'
 import { storedJson } from './storage'
 import { BookSession } from './BookSession'
+import { ParamDialog } from './paramDialog'
+import { defaultParamTypes } from '@probe/engine/gui-spec'
+import type { GuiSpec } from '@probe/engine/gui-spec'
 
 document.addEventListener('contextmenu', e => e.preventDefault())
 
@@ -251,9 +255,36 @@ document.addEventListener('paste', (e: ClipboardEvent) => {
     up under load or on a cold start - as two to five random specs failing per
     full run, each passing in isolation.
 */
+/*
+    The labels come from FD, which is only filled once startup has loaded data.json,
+    so the dialog is built on first use rather than when this module runs.
+*/
+let paramDialog: ParamDialog | undefined
+const paramLabel = (type: string, name: string): string => {
+    switch (type) {
+        case 'belt_type':
+            return localisedNameOf(FD.entities, name)
+        case 'assembly_machine_recipe':
+            return localisedNameOf(FD.recipes, name)
+        case 'quality':
+            return localisedNameOf(FD.qualities, name)
+        default:
+            return name
+    }
+}
+const openParamDialog = (spec: GuiSpec): Promise<Record<string, unknown> | null> => {
+    paramDialog ??= new ParamDialog(defaultParamTypes(), paramLabel)
+    return paramDialog.open(spec)
+}
+
 const testApi = {
     getBlueprintOrBookFromSource,
     loadBp,
+    /*
+        Opens the program parameter dialog for a spec, and resolves with the args
+        on OK or null on Cancel/Escape. See tests/param-dialog.spec.ts.
+    */
+    openParamDialog,
     /*
         The interaction mode the canvas is in, by name. The first thing any spec
         driving real pointer or keyboard input needs to assert on (issue #44).

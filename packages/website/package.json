@@ -11,6 +11,7 @@
     },
     "dependencies": {
         "@probe/editor": "*",
+        "@probe/engine": "*",
         "dat.gui": "^0.7.9",
         "file-saver": "^2.0.5",
         "pixi.js": "^8.19.0"

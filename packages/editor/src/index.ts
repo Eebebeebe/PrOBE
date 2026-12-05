@@ -9,7 +9,7 @@ import {
     exportKeybinds,
 } from './actions'
 import { Editor } from './Editor'
-import FD, { localisedName } from './core/factorioData'
+import FD, { localisedName, localisedNameOf } from './core/factorioData'
 import { OverlayContainer } from './containers/OverlayContainer'
 import { EntityContainer } from './containers/EntityContainer'
 import { Entity } from './core/Entity'
@@ -40,6 +40,8 @@ export {
     // `localised_name as string` - the same cast this reader replaced in the
     // editor, and the same silent "[object Object]" if a name is ever nested.
     localisedName,
+    // For the program parameter dialog, which labels a dropdown entry by its internal name.
+    localisedNameOf,
     OverlayContainer,
     EntityContainer,
     // For the entityFilters/setEntityFilters test hooks in packages/website,
