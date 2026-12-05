@@ -76,6 +76,7 @@ import {
 } from 'factorio:prototype'
 import { IPoint } from '../types'
 import { need } from './need'
+import { InvalidQualityError } from './errors'
 import { WireConnectionPoint } from 'factorio:prototype'
 import { BoundingBox } from 'factorio:prototype'
 import { MapPosition } from 'factorio:prototype'
@@ -1082,6 +1083,18 @@ export default FD
 export function isQuality(name: string): boolean {
     const q = FD.qualities[name] as QualityPrototype | undefined
     return q !== undefined && q.hidden !== true
+}
+
+/**
+ * The numeric level of a quality: normal is 0, legendary is 5 in the committed data.
+ * An omitted name means normal, as Factorio does when quality is not written.
+ * Throws InvalidQualityError for a name that is not in the data at all.
+ */
+export function qualityLevel(name?: string): number {
+    const key = name ?? 'normal'
+    const q = FD.qualities[key] as QualityPrototype | undefined
+    if (q === undefined) throw new InvalidQualityError(key)
+    return q.level
 }
 
 export function hasModuleFunctionality(

@@ -148,6 +148,8 @@ _Done (4.4, CSP part only):_ `packages/website/public/_headers` now has `worker-
 4. **`rates.ts` gets quality from the fixture.** Expected AM3 at levels 0/1/2/3/5: 1.25 / 1.625 / 2.0 / 2.375 / 3.125. Only positive module effects are scaled, and consumption floors at -0.8. Also engine `upgrade_all(…, {quality})`, `recipe(...).rate({quality})`, and a quality select in the UI.
 5. **Round-trip test:** a legendary AM3, an epic module, recipe_quality rare and an uncommon splitter filter come back deep-equal.
 
+_Done (step 2, pure part):_ `qualityLevel(name?)` in `core/factorioData.ts` reads `FD.qualities` (normal 0 … legendary 5) and throws `InvalidQualityError` for an unknown name. Tested in `tests/headless/quality-level.test.ts`. The exporter change and `data.json` regeneration are not done (blocked by D1).
+
 **Rails.** The user's input comes first (D4).
 
 1. **Commit each failing string as a fixture**, labelled sprite, geometry or placement.
