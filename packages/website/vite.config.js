@@ -37,6 +37,9 @@ export default defineConfig(async ({ command, mode }) => {
     }
     return {
         build: { sourcemap: true },
+        // Module workers (sandbox worker, PLAN.md 4.4). The es format lets
+        // the worker chunk use code splitting and `import` the same modules.
+        worker: { format: 'es' },
         optimizeDeps: {
             include: [
                 'pixi.js',
