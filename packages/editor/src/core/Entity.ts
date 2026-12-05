@@ -875,19 +875,25 @@ export class Entity extends EventEmitter<EntityEvents> {
             throw new Error('pre 2.0 format!')
         }
         if (this.m_rawEntity.filter.name) {
-            return [{ index: 1, name: this.m_rawEntity.filter.name }]
+            const { name, quality } = this.m_rawEntity.filter
+            return [{ index: 1, name, ...(quality !== undefined && { quality }) }]
         }
         return []
     }
     private set splitterFilter(filters: IFilter[] | undefined) {
-        const filter = filters?.[0]?.name
-        if (this.m_rawEntity.filter === filter) return
+        const name = filters?.[0]?.name
+        const quality = filters?.[0]?.quality
+        const current = this.m_rawEntity.filter
+        const stored = typeof current === 'string' ? undefined : current
+        if (stored?.name === name && stored?.quality === quality) return
 
         this.m_BP.history.startTransaction()
 
         // used to write { name: undefined } when clearing, which serialized as an
-        // empty filter object rather than as no filter at all
-        const f = filter === undefined ? undefined : { name: filter }
+        // empty filter object rather than as no filter at all. The quality is
+        // written with the name: a splitter filter with no quality accepts any.
+        const f =
+            name === undefined ? undefined : quality === undefined ? { name } : { name, quality }
 
         this.m_BP.history
             .updateValue(this.m_rawEntity, 'filter', f, 'Change splitter filter')
@@ -895,7 +901,7 @@ export class Entity extends EventEmitter<EntityEvents> {
             .onDone(() => this.emit('filters'))
             .commit()
 
-        if (filter !== undefined) {
+        if (name !== undefined) {
             if (this.splitterOutputPriority === undefined) {
                 this.splitterOutputPriority = 'left'
             }
