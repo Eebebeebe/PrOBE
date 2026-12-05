@@ -17,6 +17,11 @@ export interface SandboxClientOptions {
     dataJson: string | (() => Promise<string>)
     /** How long one request may take before the worker is stopped. Default 10 s. */
     timeoutMs?: number
+    /**
+     * How long a worker may take to start, which includes parsing the game data.
+     * Separate from timeoutMs, because a slow start is not a stalled program. Default 30 s.
+     */
+    startTimeoutMs?: number
     /** Receives each line a program logs, while it runs. */
     onLog?: (text: string) => void
 }
@@ -44,6 +49,7 @@ interface Pending {
 export class SandboxClient implements Sandbox {
     readonly #options: SandboxClientOptions
     readonly #timeoutMs: number
+    readonly #startTimeoutMs: number
     #transport: WorkerTransport | undefined
     #ready: Promise<void> | undefined
     #readyCallbacks: { resolve: () => void; reject: (e: Error) => void } | undefined
@@ -54,6 +60,7 @@ export class SandboxClient implements Sandbox {
     public constructor(options: SandboxClientOptions) {
         this.#options = options
         this.#timeoutMs = options.timeoutMs ?? 10_000
+        this.#startTimeoutMs = options.startTimeoutMs ?? 30_000
     }
 
     public describe(program: Program, book?: Book): Promise<GuiSpec> {
@@ -131,11 +138,11 @@ export class SandboxClient implements Sandbox {
                         if (this.#transport !== transport) return
                         reject(
                             new TimeoutError(
-                                `the sandbox worker did not start within ${this.#timeoutMs} ms`
+                                `the sandbox worker did not start within ${this.#startTimeoutMs} ms`
                             )
                         )
                         this.dispose()
-                    }, this.#timeoutMs)
+                    }, this.#startTimeoutMs)
                     this.#readyCallbacks = {
                         resolve: () => {
                             clearTimeout(startTimer)

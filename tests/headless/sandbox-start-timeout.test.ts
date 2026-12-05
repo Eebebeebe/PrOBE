@@ -37,7 +37,7 @@ describe('the sandbox worker start is timed out', () => {
                 return worker
             },
             dataJson: '{}',
-            timeoutMs: 200,
+            startTimeoutMs: 200,
         })
         const started = Date.now()
         const failure = await client.describe(NEVER_RUN).then(
@@ -63,7 +63,7 @@ describe('the sandbox worker start is timed out', () => {
                 return worker
             },
             dataJson: '{}',
-            timeoutMs: 100,
+            startTimeoutMs: 100,
         })
         await client.describe(NEVER_RUN).catch(() => undefined)
         await client.describe(NEVER_RUN).catch(() => undefined)
