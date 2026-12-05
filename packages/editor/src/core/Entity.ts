@@ -53,6 +53,12 @@ import { getBeltWireConnectionIndex, getPipeWireConnectionIndex } from './sprite
 import U from './generators/util'
 import { EntityWithOwnerPrototype, CombinatorPrototype, WirePosition } from 'factorio:prototype'
 
+/** A module in a slot, with its quality. Absent quality is normal. */
+export interface IModuleSlot {
+    name: string
+    quality?: string
+}
+
 export interface IFilter {
     /** Slot index (1 based ... not 0 like arrays) */
     index: number
@@ -611,8 +617,27 @@ export class Entity extends EventEmitter<EntityEvents> {
 
     /** List of all modules. Slots that are undefined don't have a populated module. */
     public get modules(): (string | undefined)[] {
+        return this.moduleList.map(m => m?.name)
+    }
+    /** The given list can be shorter than the one returned by the getter. */
+    public set modules(_modules: (string | undefined)[]) {
+        // A slot keeps the quality it already had when it still holds the same module.
+        const current = this.moduleList
+        const names = _modules || []
+        this.moduleList = names.map((name, i) => {
+            if (!name) return undefined
+            const quality = current[i]?.name === name ? current[i]?.quality : undefined
+            return { name, quality }
+        })
+    }
+
+    /**
+     * Each slot's module with its quality, positional like `modules`. The game
+     * leaves the quality out of a normal module, which reads as 'normal' here.
+     */
+    public get moduleList(): (IModuleSlot | undefined)[] {
         const items = this.m_rawEntity.items
-        const out = Array.from<string | undefined>({ length: this.moduleSlots })
+        const out = Array.from<IModuleSlot | undefined>({ length: this.moduleSlots })
         if (!items) return out
         if (!Array.isArray(items)) {
             throw new Error('Old format for items!')
@@ -622,17 +647,27 @@ export class Entity extends EventEmitter<EntityEvents> {
             if (item.items.in_inventory) {
                 for (const inv of item.items.in_inventory) {
                     if (inv.inventory === inventory) {
-                        out[inv.stack] = item.id.name
+                        out[inv.stack] = {
+                            name: item.id.name,
+                            quality: item.id.quality ?? 'normal',
+                        }
                     }
                 }
             }
         }
         return out
     }
-    /** The given list can be shorter than the one returned by the getter. */
-    public set modules(_modules: (string | undefined)[]) {
-        const modules = _modules || []
-        if (this.modules.entries().every(([i, m]) => m === modules[i])) return
+    /** Writes every slot, quality included. Undefined or missing slots are left empty. */
+    public set moduleList(_slots: (IModuleSlot | undefined)[] | undefined) {
+        const slots = _slots || []
+        const current = this.moduleList
+        const length = Math.max(current.length, slots.length)
+        const same = Array.from({ length }, (_, i) => {
+            const a = current[i]
+            const b = slots[i]
+            return a?.name === b?.name && (a?.quality ?? 'normal') === (b?.quality ?? 'normal')
+        }).every(Boolean)
+        if (same) return
 
         let items = util.duplicate(this.m_rawEntity.items || [])
         if (!Array.isArray(items)) {
@@ -656,25 +691,27 @@ export class Entity extends EventEmitter<EntityEvents> {
             return Object.keys(item.items).length !== 0
         })
 
-        for (const [i, module] of modules.entries()) {
-            if (!module) continue
+        for (const [i, slot] of slots.entries()) {
+            if (!slot?.name) continue
 
-            let found_module_entry = false
+            // The same name at two qualities is two entries, one per quality.
+            const quality =
+                slot.quality === undefined || slot.quality === 'normal' ? undefined : slot.quality
             const inv_entry = { inventory, stack: i }
-            for (const item of items) {
-                if (item.id.name === module) {
-                    found_module_entry = true
-
-                    if (item.items.in_inventory) {
-                        item.items.in_inventory.push(inv_entry)
-                    } else {
-                        item.items.in_inventory = [inv_entry]
-                    }
+            const existing = items.find(
+                item =>
+                    item.id.name === slot.name &&
+                    (item.id.quality ?? 'normal') === (quality ?? 'normal')
+            )
+            if (existing) {
+                if (existing.items.in_inventory) {
+                    existing.items.in_inventory.push(inv_entry)
+                } else {
+                    existing.items.in_inventory = [inv_entry]
                 }
-            }
-            if (!found_module_entry) {
+            } else {
                 items.push({
-                    id: { name: module },
+                    id: quality === undefined ? { name: slot.name } : { name: slot.name, quality },
                     items: { in_inventory: [inv_entry] },
                 })
             }
@@ -1616,7 +1653,7 @@ export class Entity extends EventEmitter<EntityEvents> {
         // PASTE MODULES
         const aM = this.acceptedModules
         if (aM.length > 0 && sourceEntity.acceptedModules) {
-            if (sourceEntity.modules && sourceEntity.modules.length > 0) {
+            if (sourceEntity.moduleList.length > 0) {
                 /*
                     map, not filter. `modules` is positional - one entry per
                     slot, undefined for an empty one - so dropping the entries
@@ -1626,11 +1663,11 @@ export class Entity extends EventEmitter<EntityEvents> {
                     target will not accept still goes, it just leaves its slot
                     empty instead of closing it.
                 */
-                this.modules = sourceEntity.modules
-                    .map(m => (m !== undefined && aM.includes(m) ? m : undefined))
+                this.moduleList = sourceEntity.moduleList
+                    .map(m => (m !== undefined && aM.includes(m.name) ? m : undefined))
                     .slice(0, this.moduleSlots)
             } else {
-                this.modules = []
+                this.moduleList = []
             }
         }
 
