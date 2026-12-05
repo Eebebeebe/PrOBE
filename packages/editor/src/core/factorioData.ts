@@ -1093,7 +1093,7 @@ export function isQuality(name: string): boolean {
 export function qualityLevel(name?: string): number {
     const key = name ?? 'normal'
     const q = FD.qualities[key] as QualityPrototype | undefined
-    if (q === undefined) throw new InvalidQualityError(key)
+    if (q === undefined || q.hidden === true) throw new InvalidQualityError(key)
     return q.level
 }
 

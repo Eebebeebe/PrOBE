@@ -24,5 +24,6 @@ describe('qualityLevel', () => {
         expect(() => qualityLevel('mythic')).toThrow(InvalidQualityError)
         expect(() => qualityLevel('')).toThrow(InvalidQualityError)
         expect(() => qualityLevel('Legendary')).toThrow(InvalidQualityError)
+        expect(() => qualityLevel('quality-unknown')).toThrow(InvalidQualityError)
     })
 })
