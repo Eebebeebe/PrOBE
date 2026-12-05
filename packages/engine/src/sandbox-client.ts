@@ -10,8 +10,11 @@ import type { WorkerTransport } from './transport'
 export interface SandboxClientOptions {
     /** Starts a worker. Called again after a timeout, so each run that stalls gets a fresh one. */
     createTransport: () => WorkerTransport
-    /** The game data as the JSON text the worker parses once. */
-    dataJson: string
+    /**
+     * The game data as the JSON text the worker parses once. A function is called
+     * each time a worker starts, so the page can fetch the text lazily.
+     */
+    dataJson: string | (() => Promise<string>)
     /** How long one request may take before the worker is stopped. Default 10 s. */
     timeoutMs?: number
     /** Receives each line a program logs, while it runs. */
@@ -96,6 +99,15 @@ export class SandboxClient implements Sandbox {
         this.#ready = undefined
     }
 
+    /** Rejects every request waiting on the worker, and forgets them. */
+    private failPending(error: Error): void {
+        for (const pending of this.#pending.values()) {
+            clearTimeout(pending.timer)
+            pending.reject(error)
+        }
+        this.#pending.clear()
+    }
+
     /** Runs one request after the ones before it, whatever they did. */
     private serialise<T>(task: () => Promise<T>): Promise<T> {
         const next = this.#queue.then(task, task)
@@ -105,13 +117,18 @@ export class SandboxClient implements Sandbox {
 
     private async ensureWorker(): Promise<void> {
         if (this.#transport === undefined) {
-            const transport = this.#options.createTransport()
-            this.#transport = transport
-            transport.onMessage(message => this.receive(transport, message))
-            this.#ready = new Promise<void>((resolve, reject) => {
-                this.#readyCallbacks = { resolve, reject }
-            })
-            transport.send({ v: PROTOCOL_VERSION, type: 'init', dataJson: this.#options.dataJson })
+            const { dataJson } = this.#options
+            const text = typeof dataJson === 'string' ? dataJson : await dataJson()
+            // Another request may have started a worker while the data loaded.
+            if (this.#transport === undefined) {
+                const transport = this.#options.createTransport()
+                this.#transport = transport
+                transport.onMessage(message => this.receive(transport, message))
+                this.#ready = new Promise<void>((resolve, reject) => {
+                    this.#readyCallbacks = { resolve, reject }
+                })
+                transport.send({ v: PROTOCOL_VERSION, type: 'init', dataJson: text })
+            }
         }
         await this.#ready
     }
@@ -143,7 +160,10 @@ export class SandboxClient implements Sandbox {
             return
         }
         if (message.type === 'init-error') {
-            this.#readyCallbacks?.reject(remoteError(message.error))
+            // A worker error stops every request still waiting on this worker, not only the start.
+            const error = remoteError(message.error)
+            this.#readyCallbacks?.reject(error)
+            this.failPending(error)
             this.dispose()
             return
         }

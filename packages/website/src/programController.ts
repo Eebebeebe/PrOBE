@@ -1,5 +1,12 @@
 import { Blueprint, decode, type Book } from '@probe/editor'
-import { BookHandle, Engine, HostSandbox, type RunLimits } from '@probe/engine'
+import {
+    BookHandle,
+    BrowserWorkerTransport,
+    Engine,
+    SandboxClient,
+    type RunLimits,
+    type WorkerTransport,
+} from '@probe/engine'
 import type { GuiSpec } from '@probe/engine'
 import type { ParamValues } from './paramDialog'
 import type { BookSession } from './BookSession'
@@ -11,9 +18,28 @@ import { errorMessage, toRunArgs } from './programRun'
     #code book, asks the user its gui() questions in the parameter dialog, runs it
     with the answers, and shows the blueprint string in the result box.
 
-    The engine runs the host in this thread (HostSandbox), because the browser
-    worker transport does not exist yet (PLAN 4.4). Nothing here uses innerHTML.
+    The program runs in a module worker (sandbox.worker.ts, PLAN 4.4) through the
+    SandboxClient. A run that stalls past PROGRAM_TIMEOUT_MS is stopped by
+    terminating its worker, and the next run starts a fresh one (PLAN 3c.7).
+    Nothing here uses innerHTML.
 */
+
+/** How long one program request may take before its worker is stopped (PLAN 3c.7). */
+export const PROGRAM_TIMEOUT_MS = 10_000
+
+/** Starts a sandbox worker. The URL form is what lets Vite bundle the worker (PLAN 4.4). */
+function createSandboxTransport(): WorkerTransport {
+    const worker = new Worker(new URL('./sandbox.worker.ts', import.meta.url), { type: 'module' })
+    return new BrowserWorkerTransport(worker)
+}
+
+/** The game data text the worker parses. Fetched once; the browser cache serves the editor's own fetch. */
+function loadDataJson(): Promise<string> {
+    return fetch('/data/data.json').then(response => {
+        if (!response.ok) throw new Error(`could not load the game data (${response.status})`)
+        return response.text()
+    })
+}
 
 export interface ProgramControllerOptions {
     session: BookSession
@@ -28,7 +54,13 @@ export interface ProgramControllerOptions {
 
 export class ProgramController {
     readonly #options: ProgramControllerOptions
-    readonly #engine = new Engine({ sandbox: new HostSandbox() })
+    readonly #engine = new Engine({
+        sandbox: new SandboxClient({
+            createTransport: createSandboxTransport,
+            dataJson: loadDataJson,
+            timeoutMs: PROGRAM_TIMEOUT_MS,
+        }),
+    })
     readonly #box: ProgramResultBox
 
     public constructor(options: ProgramControllerOptions) {

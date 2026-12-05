@@ -13,7 +13,9 @@
         ".": "./src/index.ts",
         "./gui-spec": "./src/gui-spec.ts",
         "./param-form": "./src/param-form.ts",
-        "./errors": "./src/errors.ts"
+        "./errors": "./src/errors.ts",
+        "./worker-host": "./src/worker-host.ts",
+        "./sandbox-globals": "./src/sandbox-globals.ts"
     },
     "dependencies": {
         "@probe/editor": "*"
