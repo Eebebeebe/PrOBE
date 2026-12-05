@@ -221,6 +221,72 @@ describe('snapRailSignal', () => {
     })
 })
 
+describe('rail direction normalisation (5.R2)', () => {
+    /*
+        The game stores only some orientations of each rail, and the table is
+        keyed by the stored ones. A straight-rail at 8 is the same rail as one at
+        0, so a snap must not depend on which of the two the editor holds. Before
+        the fold, a straight rail at 8 found no table entry and snapped to
+        nothing. Per prototype, per docs/legacy/CLAUDE-legacy.md: straight and
+        half-diagonal rails fold mod 8; legacy-straight-rail folds 8->0 and 12->4
+        but keeps 10 and 14 distinct from 2 and 6; curved rails keep all eight.
+    */
+    const cursors = [
+        { x: 1.4, y: 0.6 },
+        { x: -1.4, y: -0.6 },
+        { x: 0.6, y: -1.4 },
+        { x: -0.6, y: 1.4 },
+        { x: 0.4, y: 0.4 },
+    ]
+
+    const snapsOf = (rail: ISnapRail) =>
+        cursors.flatMap(c => [0, 1, 2, 3].map(r => snapRailSignal(c, [rail], r, SNAP_MAX_DISTANCE)))
+
+    it('snaps a straight rail at direction 8 exactly like direction 0', () => {
+        const at8 = snapsOf(railAt('straight-rail', 8, 3, -2))
+        const at0 = snapsOf(railAt('straight-rail', 0, 3, -2))
+        expect(at8.some(s => s !== undefined)).toBe(true)
+        expect(at8).toEqual(at0)
+    })
+
+    it('folds the other straight-rail orientations the same way', () => {
+        for (const [high, low] of [
+            [10, 2],
+            [12, 4],
+            [14, 6],
+        ]) {
+            expect(snapsOf(railAt('straight-rail', high, 0, 0))).toEqual(
+                snapsOf(railAt('straight-rail', low, 0, 0))
+            )
+        }
+    })
+
+    it('folds a half-diagonal rail mod 8 as well', () => {
+        expect(snapsOf(railAt('half-diagonal-rail', 8, 0, 0))).toEqual(
+            snapsOf(railAt('half-diagonal-rail', 0, 0, 0))
+        )
+    })
+
+    it('folds legacy-straight-rail 8->0 and 12->4 but keeps 10 and 14 apart from 2 and 6', () => {
+        expect(snapsOf(railAt('legacy-straight-rail', 8, 0, 0))).toEqual(
+            snapsOf(railAt('legacy-straight-rail', 0, 0, 0))
+        )
+        expect(snapsOf(railAt('legacy-straight-rail', 12, 0, 0))).toEqual(
+            snapsOf(railAt('legacy-straight-rail', 4, 0, 0))
+        )
+        // Distinct orientations in the game, so they must not be conflated
+        expect(snapsOf(railAt('legacy-straight-rail', 10, 0, 0))).not.toEqual(
+            snapsOf(railAt('legacy-straight-rail', 2, 0, 0))
+        )
+    })
+
+    it('does not fold curved rails, which keep all eight orientations', () => {
+        const at8 = snapsOf(railAt('curved-rail-a', 8, 0, 0))
+        const at0 = snapsOf(railAt('curved-rail-a', 0, 0, 0))
+        expect(at8).not.toEqual(at0)
+    })
+})
+
 describe('the target key', () => {
     /*
         The key rides along on the same answer as the position on purpose - it

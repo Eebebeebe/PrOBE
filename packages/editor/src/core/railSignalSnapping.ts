@@ -40,11 +40,33 @@ export interface ISnappedSignal {
     readonly target: string
 }
 
+/**
+ * Maps a rail's direction onto the orientation the table is keyed by. The game
+ * keeps a different set of orientations per prototype, so this is per prototype
+ * rather than a blanket `% 8` (docs/legacy/CLAUDE-legacy.md, rail direction
+ * normalisation): straight and half-diagonal rails fold mod 8; legacy-straight-rail
+ * folds 8->0 and 12->4 but keeps 10 and 14 distinct from 2 and 6; curved rails keep
+ * all eight. Measured in tools/oracle/fixtures/rail-on-rail.json.
+ */
+const normaliseRailDirection = (name: string, direction: number): number => {
+    switch (name) {
+        case 'straight-rail':
+        case 'half-diagonal-rail':
+            return direction % 8
+        case 'legacy-straight-rail':
+            if (direction === 8) return 0
+            if (direction === 12) return 4
+            return direction
+        default:
+            return direction
+    }
+}
+
 /** Every legal placement around one rail, in absolute coordinates */
 const spotsFor = (rail: ISnapRail): { spot: IRailSignalSpot; x: number; y: number }[] => {
     const byDirection = RAIL_SIGNAL_SPOTS[rail.name]
     if (byDirection === undefined) return []
-    const spots = byDirection[rail.direction]
+    const spots = byDirection[normaliseRailDirection(rail.name, rail.direction)]
     if (spots === undefined) return []
     return spots.map(spot => ({
         spot,
@@ -163,6 +185,8 @@ export const snapRailSignal = (
         x: chosen.x,
         y: chosen.y,
         direction: chosen.spot.dir,
-        target: `${best.rail.name}|${best.rail.direction}|${best.rail.position.x}|${best.rail.position.y}`,
+        // Normalised, so the same physical rail keys the same whichever of its
+        // equivalent stored directions the editor holds (5.R2).
+        target: `${best.rail.name}|${normaliseRailDirection(best.rail.name, best.rail.direction)}|${best.rail.position.x}|${best.rail.position.y}`,
     }
 }

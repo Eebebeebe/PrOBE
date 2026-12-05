@@ -156,6 +156,8 @@ _Done (4.4, CSP part only):_ `packages/website/public/_headers` now has `worker-
 4. **Sprite digests for rails at directions 2/6/10/14** go in a **new** fixture file, so `sprite-data.json` doesn't move. Never hand-edit `railSignalSpots.ts`.
 5. **Headless paste parity test** (built on 3b.6).
 
+**5.R2 done.** `spotsFor` and the target key now normalise `rail.direction` per prototype (straight and half-diagonal mod 8; legacy-straight-rail 8→0, 12→4; curved unchanged), so a straight rail at 8 snaps like 0. Pure tests in `railSignalSnapping.test.ts`, written red first.
+
 ---
 
 ## 3. `packages/engine` design
