@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vite-plus/test'
 import { InvalidQualityError } from '../../packages/editor/src/core/errors'
-import { qualityLevel } from '../../packages/editor/src/core/factorioData'
+import FD, { isQuality, qualityLevel } from '../../packages/editor/src/core/factorioData'
 import { loadTestData } from '../helpers/load-test-data'
 
 describe('qualityLevel', () => {
@@ -25,5 +25,29 @@ describe('qualityLevel', () => {
         expect(() => qualityLevel('')).toThrow(InvalidQualityError)
         expect(() => qualityLevel('Legendary')).toThrow(InvalidQualityError)
         expect(() => qualityLevel('quality-unknown')).toThrow(InvalidQualityError)
+    })
+
+    it('exports the game qualities in FD with their levels', () => {
+        loadTestData()
+        const visible = Object.values(FD.qualities)
+            .filter(q => q.hidden !== true)
+            .sort((a, b) => a.level - b.level)
+            .map(q => [q.name, q.level])
+        expect(visible).toEqual([
+            ['normal', 0],
+            ['uncommon', 1],
+            ['rare', 2],
+            ['epic', 3],
+            ['legendary', 5],
+        ])
+        expect(FD.qualities['quality-unknown']?.hidden).toBe(true)
+    })
+
+    it('isQuality accepts the visible qualities and rejects unknown names', () => {
+        loadTestData()
+        expect(isQuality('legendary')).toBe(true)
+        expect(isQuality('normal')).toBe(true)
+        expect(isQuality('mythic')).toBe(false)
+        expect(isQuality('quality-unknown')).toBe(false)
     })
 })
