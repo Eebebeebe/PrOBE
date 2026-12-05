@@ -26,6 +26,7 @@ import EDITOR, {
 import { initToasts } from './toasts'
 import { initSettingsPane } from './settingsPane'
 import { storedJson } from './storage'
+import { BookSession } from './BookSession'
 
 document.addEventListener('contextmenu', e => e.preventDefault())
 
@@ -53,7 +54,7 @@ const editor = new Editor()
  * saying rather than an undefined that reaches `.filters` a line later.
  */
 function entityOf(entityNumber: number): Entity {
-    const entity = bp.entities.get(entityNumber)
+    const entity = programSession.blueprint.entities.get(entityNumber)
     if (entity === undefined) {
         throw new Error(`no entity ${entityNumber} in the loaded blueprint`)
     }
@@ -64,10 +65,8 @@ let t0 = performance.now()
 
 const CANVAS = element<HTMLCanvasElement>('editor')
 
-let bp: Blueprint
-// undefined whenever a bare blueprint is loaded rather than a book, which is
-// what loadBp's else branch assigns and what getBook/encodeLoaded read.
-let book: Book | undefined
+// The blueprint on screen and the book it came from, if any.
+const programSession = new BookSession()
 
 const loadingScreen = {
     el: element('loadingScreen'),
@@ -145,11 +144,8 @@ editor
 
         const changeBookIndex = async (index: number): Promise<void> => {
             // The settings pane only shows a book index selector while a book is
-            // loaded, so this cannot fire without one - same check, and the same
-            // reason for it, as the selectBookIndex test hook below.
-            if (!book) throw new Error('No book loaded')
-            bp = book.selectBlueprint(index)
-            await editor.loadBlueprint(bp)
+            // loaded; BookSession.selectBlueprint refuses otherwise.
+            await editor.loadBlueprint(programSession.selectBlueprint(index))
         }
         changeBookForIndexSelector = initSettingsPane(editor, changeBookIndex).changeBook
 
@@ -184,15 +180,9 @@ window.addEventListener('visibilitychange', () => {
 })
 
 async function loadBp(bpOrBook: Blueprint | Book): Promise<void> {
-    if (bpOrBook instanceof Book) {
-        book = bpOrBook
-        bp = book.selectBlueprint(bpIndex ? bpIndex : undefined)
-    } else {
-        book = undefined
-        bp = bpOrBook
-    }
+    programSession.load(bpOrBook, bpIndex ? bpIndex : undefined)
 
-    await editor.loadBlueprint(bp)
+    await editor.loadBlueprint(programSession.blueprint)
     changeBookForIndexSelector(bpOrBook)
 
     loadingScreen.hide()
@@ -214,7 +204,7 @@ document.addEventListener('copy', (e: ClipboardEvent) => {
     if (document.activeElement !== CANVAS) return
     e.preventDefault()
 
-    if (bp.isEmpty()) return
+    if (programSession.blueprint.isEmpty()) return
 
     const onSuccess = (): void => {
         createToast({ text: 'Blueprint string copied to clipboard', type: 'success' })
@@ -224,7 +214,7 @@ document.addEventListener('copy', (e: ClipboardEvent) => {
         createErrorMessage('Blueprint string could not be generated.', error)
     }
 
-    encode(book || bp)
+    encode(programSession.encodable)
         .then(s => navigator.clipboard.writeText(s))
         .then(onSuccess)
         .catch(onError)
@@ -308,7 +298,7 @@ const testApi = {
         which walks a blueprint it decoded itself - pasting is the case that
         needs the difference.
     */
-    wireCount: () => bp.wireConnections.serializeBpWires().length,
+    wireCount: () => programSession.blueprint.wireConnections.serializeBpWires().length,
     /*
         Where a wire attaches to an entity and how far it may run. Both answers
         come from a per-type switch in factorioData.ts, and neither is visible
@@ -327,11 +317,10 @@ const testApi = {
         }
     },
     loadingScreen,
-    getBook: () => book,
+    getBook: () => programSession.book,
+    programSession,
     selectBookIndex: async (index: number) => {
-        if (!book) throw new Error('No book loaded')
-        bp = book.selectBlueprint(index)
-        await editor.loadBlueprint(bp)
+        await editor.loadBlueprint(programSession.selectBlueprint(index))
     },
     /*
         The blueprint string a copy would put on the clipboard, which for a loaded
@@ -340,7 +329,7 @@ const testApi = {
         active_index Book writes - its own and each nested book's - was read by
         nothing at all.
     */
-    encodeLoaded: () => encode(book || bp),
+    encodeLoaded: () => encode(programSession.encodable),
     /*
         An entity's filters, and a write through the same setter. Reading covers
         the paste-settings path a spec can drive with real input; writing covers
@@ -437,7 +426,7 @@ const testApi = {
     */
     overlayInfoTally: () => {
         const out: Record<string, number[]> = {}
-        for (const entity of bp.entities.valuesArray()) {
+        for (const entity of programSession.blueprint.entities.valuesArray()) {
             const info = OverlayContainer.createEntityInfo(entity, { x: 0, y: 0 })
             ;(out[entity.name] ??= []).push(info === undefined ? -1 : info.children.length)
         }
@@ -468,7 +457,7 @@ const testApi = {
         with no neighbours, a belt with no connector index.
     */
     spriteDataTally: (blueprint?: Blueprint, opts?: { withGrid?: boolean }) => {
-        const target = blueprint ?? bp
+        const target = blueprint ?? programSession.blueprint
         const grid = opts?.withGrid === false ? undefined : target.entityPositionGrid
         const out: Record<string, string[]> = {}
         const realRandom = Math.random
@@ -539,7 +528,7 @@ const testApi = {
         without rendering is the only way to reach the readers one at a time.
     */
     recipeShapeTally: (blueprint?: Blueprint) => {
-        const bpToWalk = blueprint ?? bp
+        const bpToWalk = blueprint ?? programSession.blueprint
         const out: Record<string, string[]> = {}
         const attempt = (fn: () => unknown): string => {
             try {
@@ -680,7 +669,7 @@ function registerActions(): void {
         trigger: { code: 'KeyG' },
         callbacks: {
             onPress: () => {
-                const errorMessage = bp.generatePipes()
+                const errorMessage = programSession.blueprint.generatePipes()
                 if (errorMessage) {
                     createToast({ text: errorMessage, type: 'warning' })
                 }
@@ -696,12 +685,12 @@ function registerActions(): void {
             onPress: () => {
                 // false, not a bare return: onPress answers whether the action was
                 // handled, and an empty blueprint takes no picture.
-                if (bp.isEmpty()) return false
+                if (programSession.blueprint.isEmpty()) return false
 
                 editor
                     .getPicture()
                     .then(blob => {
-                        FileSaver.saveAs(blob, `${bp.name}.png`)
+                        FileSaver.saveAs(blob, `${programSession.blueprint.name}.png`)
                         createToast({
                             text: 'Blueprint image successfully generated',
                             type: 'success',

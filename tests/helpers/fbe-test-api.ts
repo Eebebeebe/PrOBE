@@ -46,6 +46,20 @@ export interface FbeTestApi {
     getBlueprintOrBookFromSource: (source: string) => Promise<BlueprintOrBook>
     loadBp: (bp: unknown) => Promise<void>
     /**
+     * The website's BookSession: the blueprint on screen and the book it came
+     * from, undefined for a bare blueprint. Typed narrowly here because the
+     * helper cannot import the website's classes; see
+     * packages/website/src/BookSession.ts.
+     */
+    programSession: {
+        readonly blueprint: unknown
+        readonly book: unknown
+        /** The book when one is loaded, otherwise the blueprint - what a copy encodes. */
+        readonly encodable: unknown
+        selectBlueprint: (index: number) => unknown
+        encodeCurrent: () => Promise<string>
+    }
+    /**
      * The size of `EntityContainer.mappings`, the static entity-number ->
      * container index. Loading a blueprint should leave it holding exactly that
      * blueprint's containers - see tests/entity-container-mappings.spec.ts.

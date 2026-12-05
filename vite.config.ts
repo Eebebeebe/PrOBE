@@ -209,6 +209,14 @@ export default defineConfig({
             // editor unit tests: uses packages/editor/vitest.config.ts as-is
             './packages/editor',
             {
+                // website unit tests (packages/website/src/*.test.ts), e.g. BookSession
+                test: {
+                    name: 'website',
+                    environment: 'node',
+                    include: ['packages/website/src/**/*.test.ts'],
+                },
+            },
+            {
                 // type-check-gate tests (outside any workspace package)
                 test: {
                     name: 'gate',
