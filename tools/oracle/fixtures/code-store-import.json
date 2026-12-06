@@ -1,0 +1,45 @@
+{
+    "question": "After writeProgram stores a realistic #code program in a book, does the game hand it back unchanged on import and export?",
+    "probe": "tools/oracle/probe-code-store-import.mjs",
+    "test": "tests/headless/code-store-game-import.test.ts",
+    "factorioVersion": "2.1.25",
+    "binary": "Version: 2.1.25 (build 88022, linux64, steam)",
+    "date": "2026-12-06",
+    "input": {
+        "source": "tests/headless/code-store-book.test.ts (CODE_STORE_BOOK_OUT) with tests/helpers/code-store-sample.ts",
+        "bookBytes": 1765,
+        "bookSha256": "1a0d5296377d9434c6b29fa774d4c2d296e80a9391bd544f1cfac8440de11c29",
+        "programBytes": 4793,
+        "programSha256": "ee0167ab2db872242527eaab5f22d473bcfa51f6a615c2cc306c9a932c7e372b",
+        "combinators": 14
+    },
+    "verdict": "unchanged",
+    "checks": {
+        "importAccepted": true,
+        "isBlueprintBook": true,
+        "codeBookLabelKept": true,
+        "programLabelKept": true,
+        "entityCountKept": true,
+        "combinatorCountKept": true,
+        "chunksByteIdentical": true,
+        "firstTagsPreserved": true,
+        "everyChunkHeaded": true,
+        "chunksWithinLimit": true,
+        "reassembledEqualsBackup": true,
+        "reassembledSha256MatchesTags": true
+    },
+    "chunks": {
+        "count": 14,
+        "headerCount": 14,
+        "bytes": [344, 377, 387, 389, 389, 389, 389, 389, 389, 390, 390, 77, 399, 296]
+    },
+    "program": {
+        "bytes": 4793,
+        "sha256": "ee0167ab2db872242527eaab5f22d473bcfa51f6a615c2cc306c9a932c7e372b"
+    },
+    "caveats": [
+        "The check compares the game export with the file, decoded in Node with zlib. The game JSON reader is not used.",
+        "The first combinator tags round-trip as a whole object. The game keeps tags as given, and the sha256 backup is part of them.",
+        "The reassembly is reproduced in JS here. decodeProgram is checked in the vitest test against this fixture."
+    ]
+}

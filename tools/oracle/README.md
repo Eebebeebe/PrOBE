@@ -34,29 +34,30 @@ This is the part that saves time, and it is not "open a disassembler":
 
 ## Scripts
 
-| Script                               | What it asks                                                                  |
-| ------------------------------------ | ----------------------------------------------------------------------------- |
-| `probe-section-index.mjs`            | First pass at #91, all cases in one blueprint                                 |
-| `probe-section-index-cases.mjs`      | The same, one blueprint per case so each import code is attributable          |
-| `probe-editor-output.mjs`            | Imports a string from a file - used to feed the game this editor's own output |
-| `probe-copy-settings.mjs`            | What `copy_settings` carries between two entities of one type (#94)           |
-| `probe-copy-settings-cross-type.mjs` | The same across different types (#94)                                         |
-| `probe-filter-count-cap.mjs`         | How many filters a logistic section takes before an import fails (#93)        |
-| `probe-schedule-api.mjs`             | Which schedule API 2.x actually has - written to stop guessing at it (#115)   |
-| `probe-copy-settings-schedule.mjs`   | Whether a settings copy carries a locomotive's schedule (#115)                |
-| `probe-rail-placement.mjs`           | Where a signal and a gate may sit relative to every rail orientation (#95)    |
-| `probe-elevated-rail-collision.mjs`  | What an elevated rail collides with, and what may sit under one (#133)        |
-| `probe-rail-on-rail.mjs`             | Which rail may be laid across which, over 1444 ordered pairs (#133)           |
-| `probe-rail-occupancy.mjs`           | Which tiles a rail really blocks, and whether one answer serves (#133)        |
-| `probe-rail-signal-spots.mjs`        | Every legal signal position, and whether the #95 window clipped them (#133)   |
-| `probe-elevated-rail-support.mjs`    | What holds an elevated rail up, and whether a tile grid can express it (#141) |
-| `probe-entity-tile-size.mjs`         | What `tile_width`/`tile_height` the game publishes for every entity (#142)    |
-| `probe-zoom-limits.mjs`              | What zoom range and what per-notch step the game uses (#206, #211)            |
-| `probe-blueprint-snapping.mjs`       | Which snapping mode carries `position-relative-to-grid` (#226, PR #222)       |
-| `probe-blueprint-grid-position.mjs`  | Whether setting a grid position moves the entities (PR #222)                  |
-| `probe-text-limits.mjs`              | Which blueprint text fields survive a round trip, and how long (PrOBE code)   |
-| `probe-code-in-combinators.mjs`      | Whether code chunked into combinator comments survives build, edit, recapture |
-| `probe-pole-paste.mjs`               | Which copper wires pasted electric poles end up with, and why (PrOBE paste)   |
+| Script                               | What it asks                                                                         |
+| ------------------------------------ | ------------------------------------------------------------------------------------ |
+| `probe-section-index.mjs`            | First pass at #91, all cases in one blueprint                                        |
+| `probe-section-index-cases.mjs`      | The same, one blueprint per case so each import code is attributable                 |
+| `probe-editor-output.mjs`            | Imports a string from a file - used to feed the game this editor's own output        |
+| `probe-copy-settings.mjs`            | What `copy_settings` carries between two entities of one type (#94)                  |
+| `probe-copy-settings-cross-type.mjs` | The same across different types (#94)                                                |
+| `probe-filter-count-cap.mjs`         | How many filters a logistic section takes before an import fails (#93)               |
+| `probe-schedule-api.mjs`             | Which schedule API 2.x actually has - written to stop guessing at it (#115)          |
+| `probe-copy-settings-schedule.mjs`   | Whether a settings copy carries a locomotive's schedule (#115)                       |
+| `probe-rail-placement.mjs`           | Where a signal and a gate may sit relative to every rail orientation (#95)           |
+| `probe-elevated-rail-collision.mjs`  | What an elevated rail collides with, and what may sit under one (#133)               |
+| `probe-rail-on-rail.mjs`             | Which rail may be laid across which, over 1444 ordered pairs (#133)                  |
+| `probe-rail-occupancy.mjs`           | Which tiles a rail really blocks, and whether one answer serves (#133)               |
+| `probe-rail-signal-spots.mjs`        | Every legal signal position, and whether the #95 window clipped them (#133)          |
+| `probe-elevated-rail-support.mjs`    | What holds an elevated rail up, and whether a tile grid can express it (#141)        |
+| `probe-entity-tile-size.mjs`         | What `tile_width`/`tile_height` the game publishes for every entity (#142)           |
+| `probe-zoom-limits.mjs`              | What zoom range and what per-notch step the game uses (#206, #211)                   |
+| `probe-blueprint-snapping.mjs`       | Which snapping mode carries `position-relative-to-grid` (#226, PR #222)              |
+| `probe-blueprint-grid-position.mjs`  | Whether setting a grid position moves the entities (PR #222)                         |
+| `probe-text-limits.mjs`              | Which blueprint text fields survive a round trip, and how long (PrOBE code)          |
+| `probe-code-in-combinators.mjs`      | Whether code chunked into combinator comments survives build, edit, recapture        |
+| `probe-code-store-import.mjs`        | Whether the game returns a writeProgram #code book unchanged on import/export (3c.6) |
+| `probe-pole-paste.mjs`               | Which copper wires pasted electric poles end up with, and why (PrOBE paste)          |
 
 One script here is not a probe and asks the game nothing:
 
