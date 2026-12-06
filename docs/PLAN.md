@@ -585,4 +585,46 @@ both transports: describe, run with logs before the result, thrown error name an
 - Engine facade (under 3c, no step number): `Engine`, `BookHandle`, `listPrograms`, `saveProgram` (round-trip checked), `NotABookError`.
 - 3c.5: the example runs through `Engine` on a new fixture, `tests/__fixtures__/books/basic-builder-program.txt`, generated from `basic-builder.txt`, which is unchanged. The stored program sets the recipe on every assembler (`filter_entity(...).set_recipe`), not `first()`, so that the copy check holds for both assemblers.
 
-Still open in 3c: the oracle follow-ups (3c.0 spike S1, 3c.6 game import), which need `FACTORIO_BIN`; the quality multipliers (5.Q1, decision D10).
+**Status run (2026-12-06, implementer).** What the evidence in the repo supports, per item. Anything not checked is said so.
+
+**3c.0 acceptance matrix.** The spike was built as `tools/oracle/probe-text-limits.mjs` and writes `fixtures/text-limits.json` (Factorio 2.1.25, captured 2026-11-26, commit dc0d55be). The plan's name `probe-description-limits.mjs` / `description-limits.json` was not used.
+
+- **Carriers, covered:** blueprint and book `description` and `label`, the nested blueprint's `description`, `player_description` on constant, decider and arithmetic combinators, `display-panel.text`, `train-stop.station`, and `constant-combinator.tags.code`.
+- **Lengths, covered:** descriptions 500 bytes exact (UTF-8), label 200, `player_description` 500, display text 500, station 1024. Past the limit the text is cut silently to the prefix with import code 0. `tags.code` is exact up to 134,217,728 bytes (import string 134,590,385). The ladder runs 1 to 10,000,000 bytes, with 65535, 65536 and 100000 included.
+- **Charset, covered:** 23 cases (LF, CRLF, CR, tab, quotes, backslashes, controls, NUL, BOM, U+2028, Latin-1, CJK, emoji, ZWJ, combining marks, whitespace, rich text, and a JS snippet with backticks and `${}`). All are exact on the description carriers except the empty string, which is absent. The label fails the js_snippet case only because of the 200-byte cut. **Not covered:** a literal `]==]` case.
+- **Entity-free blueprint and 10-character control:** not separate cases in the fixture. Not verified.
+- **Payload:** the probe carries charset strings as base64 of deflated JSON inside the generated Lua, so no raw text is interpolated. The engine's own payload handling was not tested against the game.
+- **Decision rule:** the fixture's blueprint description tops out at 500 bytes, far below 64 KB, so the rule selects the split over constant combinators. The chunk is 400 bytes, including the header, in `packages/engine/src/chunk-codec.ts`, which leaves room for an in-game edit under the 500-byte cut.
+- **Found and not used:** arithmetic combinators show 43 reimport-unstable cases (`control_behavior` fields change, the text stays exact). Code storage uses constant combinators only.
+
+**3c.1 done** (332a6660): `tests/headless/engine-smoke-pixi-mock.test.ts`. `vi.mock('pixi.js')` throws on load. The test imports the engine with static imports, not dynamic ones, because the tsconfig rejected dynamic imports in tests. It builds a trivial program and runs it through `InProcessSandbox`. Mutation check, by hand: `import 'pixi.js'` in `packages/engine/src/index.ts` made it fail with "the engine loaded pixi.js"; the file was restored.
+
+**3c.6 oracle follow-up done** (f7602050): game import of `writeProgram` output, Factorio 2.1.25, 2026-12-06. Fixture `tools/oracle/fixtures/code-store-import.json`, probe `tools/oracle/probe-code-store-import.mjs`, test `tests/headless/code-store-game-import.test.ts`, book generator `tests/headless/code-store-book.test.ts`, sample program `tests/helpers/code-store-sample.ts`. Verdict: unchanged, 12 of 12 checks, program 4793 bytes. The game export keeps every description chunk byte-identical, the first combinator's tags, and the entity count. **Not done:** a negative control (a deliberately altered chunk making the probe fail) was not run. The fixture was reformatted by `vp check --fix` after recording; values are unchanged.
+
+**4.1 done** (d4e72cc0): `tests/editable-target-keys.spec.ts`. Typing into a contenteditable changes nothing, and the same keys reach the editor from the canvas. Its unit-test half was not re-checked here.
+
+**4.2 done** (47487dfe): `tests/toast-untrusted-text.spec.ts`. An untrusted name in a warning toast creates no element and runs no handler.
+
+**4.3 done** (a5869db3): `BookSession` replaces the module variables. "All existing specs stay green" is established by the full Playwright run recorded in the final report, not by this note alone.
+
+**4.4 done** (aada6570 ES worker format, 54883688 CSP, cc3b695a worker, 4d8bd77d production check): `tests/headless/website-worker-build.test.ts` (vp build emits `sandbox.worker-*.js`), `tests/headers-csp.test.ts`, and `tests/worker-production-build.spec.ts`. The spec ran against a built copy served on a free port, and the page's worker list contains the sandbox chunk. It drives `__fbe_test.runProgram`, which calls `describe` in the worker before the run. The CSP is `worker-src 'self'`; the plan's `blob:` was not added, because the worker is a same-origin file.
+
+**4.5 done except one clause** (121ce78f): `tests/code-panel.spec.ts` has three tests: keys in the drawer stay out of the keybinds, a canvas click outside the drawer still hits the canvas, and the CodeMirror chunk loads only on first open. **"Startup bundle size unchanged" was not measured.** No baseline was recorded, so that clause is open.
+
+**4.6 done** (4325e00d): `tests/param-dialog.spec.ts` (localised option names, internal names on OK, Cancel and Escape resolve to null) and the form-model tests `tests/headless/engine-param-form.test.ts`.
+
+**4.7 done for the acceptance named** (21fd9851, cc3b695a): `tests/program-run.spec.ts` "runs the fixture program and the result decodes to the expected counts and recipes". The Copy, Open in editor and Add to book buttons have no spec I checked.
+
+**4.8 done** (7f9e74b7, status prefix check f95e24dc): `tests/program-roundtrip.spec.ts` (save then load gives byte-identical code and the program still runs; one label per blueprint), and `tests/program-sandbox.spec.ts` (an endless loop gives a timeout while the canvas stays responsive).
+
+**5.Q1 done** (6a2a8869): the probe confirmed the multiplier as `1 + 0.3 × level` (`multiplier.verdict` is "confirmed" in `tools/oracle/fixtures/quality.json`).
+
+**5.Q2 done per 79a6ec32, rerun not checked.** The export mod writes `data.raw.quality`, and `data.json` carries a `qualities` key, with the commit stating nothing else changed. A second regeneration was not run in this session, so "identical on rerun" is not verified here.
+
+**5.Q3 done** (four writers, one commit each): splitter filter 182ccf10, module slots 48300ebf, `fastReplaceEntity` 87953018, `pasteSettings` c9961e75. Their Node tests were not re-run one by one; the full unit suite passed in this run.
+
+**5.Q4 done** (890f5baf): `tests/headless/rates-quality.test.ts` covers the AM3 values 1.25, 1.625, 2.0, 2.375 and 3.125 at levels 0, 1, 2, 3 and 5, module scaling, the -0.8 floor, and the beacon option.
+
+**5.Q5 done** (d3f17e7c): `tests/headless/quality-round-trip.test.ts`, "writes, reads back and writes again to deep-equal entities", and "keeps each quality on the entity it was set on after the read-back".
+
+Still open in 3c: the 3c.0 items marked "not verified" above, and the 4.5 bundle-size check. The 3c.6 game import is done (fixture above). The quality multipliers (5.Q1, decision D10) are confirmed.
