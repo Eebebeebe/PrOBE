@@ -26,6 +26,9 @@ const RESULT = '.program-result'
 const SANDBOX_WORKER = /\/assets\/sandbox\.worker-[^/]+\.js$/
 
 test.describe('production build', () => {
+    // Needs a built copy on a port the user started; the dev server would not emit the chunk.
+    test.skip(!process.env.FBE_BASE_URL, 'set FBE_BASE_URL to a served production build')
+
     test('the sandbox worker chunk answers describe and run', async ({ page }) => {
         const workers: string[] = []
         page.on('worker', worker => workers.push(worker.url()))

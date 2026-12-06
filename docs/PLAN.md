@@ -132,7 +132,7 @@ _Done (4.1):_ `isEditableTarget()` lives in `packages/editor/src/common/isEditab
 
 _Done (4.2):_ `toasts.ts` (in `packages/website/src`, not `packages/editor/src/UI`) takes a `textContent` option that inserts plain text. The warning toasts from the loader, which name entities taken from the imported string, use it. `tests/toast-untrusted-text.spec.ts` loads a blueprint with an `<img onerror>` entity name and checks no element is created and the handler does not run. Markup callers keep the `innerHTML` default.
 
-_Done (4.4, CSP part only):_ `packages/website/public/_headers` now has `worker-src 'self' blob:`. `tests/headers-csp.test.ts` parses the header and pins that value and `script-src`. The Vite `worker: {format:'es'}` setting and the production-build worker test are not done yet.
+_Done (4.4, CSP part only):_ `packages/website/public/_headers` now has `worker-src 'self' blob:`. `tests/headers-csp.test.ts` parses the header and pins that value and `script-src`. The Vite `worker: {format:'es'}` setting (aada6570) and the production-build worker check (4d8bd77d) are done; see the 4.4 note.
 
 ### Phase 5: quality and rails
 
@@ -607,9 +607,9 @@ both transports: describe, run with logs before the result, thrown error name an
 
 **4.3 done** (a5869db3): `BookSession` replaces the module variables. "All existing specs stay green" is established by the full Playwright run recorded in the final report, not by this note alone.
 
-**4.4 done** (aada6570 ES worker format, 54883688 CSP, cc3b695a worker, 4d8bd77d production check): `tests/headless/website-worker-build.test.ts` (vp build emits `sandbox.worker-*.js`), `tests/headers-csp.test.ts`, and `tests/worker-production-build.spec.ts`. The spec ran against a built copy served on a free port, and the page's worker list contains the sandbox chunk. It drives `__fbe_test.runProgram`, which calls `describe` in the worker before the run. The CSP is `worker-src 'self'`; the plan's `blob:` was not added, because the worker is a same-origin file.
+**4.4 done** (aada6570 ES worker format, 54883688 CSP, cc3b695a worker, 4d8bd77d production check): `tests/headless/website-worker-build.test.ts` (vp build emits `sandbox.worker-*.js`), `tests/headers-csp.test.ts`, and `tests/worker-production-build.spec.ts`. The spec runs only when `FBE_BASE_URL` points at a built copy on a port the user started (it skips otherwise, so the dev server cannot fake a pass). It checks that the page's worker list contains the sandbox chunk. It drives `__fbe_test.runProgram`, which calls `describe` in the worker before the run. The CSP is `worker-src 'self' blob:` (as the plan says), pinned by `tests/headers-csp.test.ts`.
 
-**4.5 done except one clause** (121ce78f): `tests/code-panel.spec.ts` has three tests: keys in the drawer stay out of the keybinds, a canvas click outside the drawer still hits the canvas, and the CodeMirror chunk loads only on first open. **"Startup bundle size unchanged" was not measured.** No baseline was recorded, so that clause is open.
+**4.5 open: one acceptance clause not met** (121ce78f): `tests/code-panel.spec.ts` has three tests: keys in the drawer stay out of the keybinds, a canvas click outside the drawer still hits the canvas, and the CodeMirror chunk loads only on first open. **"Startup bundle size unchanged" was not measured.** No baseline was recorded, so that clause is open.
 
 **4.6 done** (4325e00d): `tests/param-dialog.spec.ts` (localised option names, internal names on OK, Cancel and Escape resolve to null) and the form-model tests `tests/headless/engine-param-form.test.ts`.
 
