@@ -329,6 +329,7 @@ const codeStoreActions: import('./codePanel').CodeStoreActions = {
     programNames: async () => (await getProgramController()).listPrograms(),
     save: async (name, code) => (await getProgramController()).saveCode(name, code),
     load: async name => (await getProgramController()).loadCode(name),
+    run: runProgramInBook,
 }
 
 const testApi = {

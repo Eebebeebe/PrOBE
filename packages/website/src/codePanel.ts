@@ -25,6 +25,8 @@ export interface CodeStoreActions {
     save: (name: string, code: string) => Promise<void>
     /** The source of the program `name` in the book, with the status and warnings it was read with. */
     load: (name: string) => Promise<{ code: string; status: ProgramStatus; warnings: string[] }>
+    /** Runs the program `name` stored in the book: asks its questions, then shows the result. */
+    run: (name: string) => Promise<void>
 }
 
 function messageOf(error: unknown): string {
@@ -112,11 +114,16 @@ export class CodePanel {
             loadButton.textContent = 'Load code'
             loadButton.addEventListener('click', () => void this.#load())
 
+            const runButton = document.createElement('button')
+            runButton.type = 'button'
+            runButton.textContent = 'Run program'
+            runButton.addEventListener('click', () => void this.#run())
+
             const status = document.createElement('p')
             status.className = 'code-panel-status'
             status.setAttribute('role', 'status')
 
-            store.append(nameInput, saveButton, loadButton, names)
+            store.append(nameInput, saveButton, loadButton, runButton, names)
             root.insertBefore(store, body)
             root.insertBefore(status, body)
             this.#nameInput = nameInput
@@ -207,6 +214,23 @@ export class CodePanel {
             await this.#refreshNames()
         } catch (error) {
             this.#show(`Could not save: ${messageOf(error)}`)
+        }
+    }
+
+    /** Runs the stored program with the name in the box. The result appears in the result box. */
+    async #run(): Promise<void> {
+        if (this.#actions === undefined || this.#nameInput === undefined) return
+        const name = this.#nameInput.value.trim()
+        if (name === '') {
+            this.#show('Type a program name first.')
+            return
+        }
+        this.#show(`Running "${name}"...`)
+        try {
+            await this.#actions.run(name)
+            this.#show(`Ran "${name}". The result is in the program result box.`)
+        } catch (error) {
+            this.#show(`Could not run: ${messageOf(error)}`)
         }
     }
 

@@ -91,6 +91,28 @@ test.describe('program round trip', () => {
         )
     })
 
+    test('Run program in the code drawer runs the stored program and shows the result', async ({
+        page,
+    }) => {
+        await loadBlueprint(page, readFileSync(FIXTURE, 'utf8').trim())
+        await page.evaluate(() => window.__fbe_test.openCodePanel(''))
+        const drawer = page.locator(DRAWER)
+        await expect(drawer).toBeVisible()
+        await expect(drawer.getByRole('combobox', { name: 'Program name' })).toHaveValue(PROGRAM)
+
+        await drawer.getByRole('button', { name: 'Run program' }).click()
+        const dialog = page.locator(DIALOG)
+        await expect(dialog).toBeVisible()
+        await page.locator('select[name="belt_type"]').selectOption('fast-transport-belt')
+        await page.locator('select[name="recipe"]').selectOption('electronic-circuit')
+        await dialog.getByRole('button', { name: 'OK' }).click()
+
+        await expect(page.locator(`${RESULT} .program-result-status`)).toHaveText(
+            'Built 400 entities.'
+        )
+        await expect(drawer.locator('.code-panel-status')).toContainText(`Ran "${PROGRAM}"`)
+    })
+
     test('the label list has one label per blueprint and clicking one makes it active', async ({
         page,
     }) => {
