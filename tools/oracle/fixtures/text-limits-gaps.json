@@ -1,0 +1,60 @@
+{
+    "question": "Do the 3c.0 gap cases (entity-free blueprint, 10-character control, literal ]==] in a description and in a combinator comment) survive import_stack -> export_stack exactly?",
+    "probe": "tools/oracle/probe-text-limits-gaps.mjs",
+    "factorioVersion": "2.1.25",
+    "binary": "Version: 2.1.25 (build 88022, linux64, steam)",
+    "capturedOn": "2026-12-06",
+    "results": [
+        {
+            "name": "entity-free-blueprint",
+            "question": "A blueprint with no entities keeps its description and label.",
+            "importCode": 0,
+            "observed": {
+                "label": "entity-free label",
+                "entityCount": 0
+            },
+            "expected": {
+                "description": "entity-free description with 0123456789",
+                "label": "entity-free label",
+                "entityCount": 0
+            },
+            "verdict": "differs"
+        },
+        {
+            "name": "control-10-chars",
+            "question": "Ten bytes of text in a blueprint description come back exactly.",
+            "importCode": 0,
+            "observed": {
+                "description": "0123456789"
+            },
+            "expected": {
+                "description": "0123456789"
+            },
+            "verdict": "exact"
+        },
+        {
+            "name": "long-bracket-closer-description",
+            "question": "The literal ]==] in a blueprint description comes back exactly.",
+            "importCode": 0,
+            "observed": {
+                "description": "before ]==] after"
+            },
+            "expected": {
+                "description": "before ]==] after"
+            },
+            "verdict": "exact"
+        },
+        {
+            "name": "long-bracket-closer-player-description",
+            "question": "The literal ]==] in a constant combinator player_description comes back exactly.",
+            "importCode": 0,
+            "observed": {
+                "playerDescription": "code ]==] more"
+            },
+            "expected": {
+                "playerDescription": "code ]==] more"
+            },
+            "verdict": "exact"
+        }
+    ]
+}

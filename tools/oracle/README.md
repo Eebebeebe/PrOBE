@@ -58,6 +58,7 @@ This is the part that saves time, and it is not "open a disassembler":
 | `probe-code-in-combinators.mjs`      | Whether code chunked into combinator comments survives build, edit, recapture        |
 | `probe-code-store-import.mjs`        | Whether the game returns a writeProgram #code book unchanged on import/export (3c.6) |
 | `probe-pole-paste.mjs`               | Which copper wires pasted electric poles end up with, and why (PrOBE paste)          |
+| `probe-text-limits-gaps.mjs`         | Entity-free description, a 10-char control, and literal `]==]` (PrOBE 3c.0)          |
 
 One script here is not a probe and asks the game nothing:
 
