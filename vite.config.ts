@@ -14,6 +14,8 @@ export default defineConfig({
             'packages/editor/src/basis',
             'packages/exporter',
             'packages/engine/dist',
+            // Programs the engine runs in its sandbox: they use its globals (factorio, Blueprint), not imports.
+            'tests/__fixtures__/programs',
         ],
         rules: {
             'constructor-super': 'error',
