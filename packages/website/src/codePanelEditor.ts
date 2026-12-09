@@ -8,6 +8,20 @@ import { EditorView, keymap, lineNumbers } from '@codemirror/view'
     land in a lazy chunk and stay out of the startup bundle.
 */
 
+/*
+    The drawer is dark (#1e1e1e, index.css), so the editor is marked dark too. Without
+    `dark: true` CodeMirror applies its light base theme: a black text caret, which
+    cannot be seen on the drawer, and a light gutter beside the dark text area.
+*/
+const drawerTheme = EditorView.theme(
+    {
+        '&': { backgroundColor: '#1e1e1e', color: '#d4d4d4' },
+        '.cm-content': { caretColor: '#ffffff' },
+        '.cm-gutters': { backgroundColor: '#1e1e1e', color: '#858585', border: 'none' },
+    },
+    { dark: true }
+)
+
 export interface CodeEditorHandle {
     getText: () => string
     setText: (text: string) => void
@@ -20,7 +34,12 @@ export function createCodeEditor(parent: HTMLElement, text: string): CodeEditorH
         parent,
         state: EditorState.create({
             doc: text,
-            extensions: [lineNumbers(), history(), keymap.of([...defaultKeymap, ...historyKeymap])],
+            extensions: [
+                drawerTheme,
+                lineNumbers(),
+                history(),
+                keymap.of([...defaultKeymap, ...historyKeymap]),
+            ],
         }),
     })
     return {

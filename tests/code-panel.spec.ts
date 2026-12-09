@@ -7,13 +7,36 @@ import { suppressOverlays, CODE_PANEL_SELECTOR } from './helpers/overlays'
     The code drawer (PLAN.md 4.5): a CodeMirror editor in a right-side drawer that
     is data-probe-dom-ui, loaded on first open.
 
-    Three things are pinned here:
+    Four things are pinned here:
     - keys typed into the drawer's editor never reach the editor's keybinds, and
       Escape closes the drawer;
     - the drawer covers only its own width, so a canvas click left of it still
       hits the canvas;
-    - the CodeMirror chunk is not requested until the drawer is first opened.
+    - the CodeMirror chunk is not requested until the drawer is first opened;
+    - the text caret can be seen against the drawer's dark background.
 */
+
+type Rgb = [number, number, number]
+
+/** The red, green and blue of a computed `rgb()` or `rgba()` colour. */
+function parseRgb(colour: string): Rgb {
+    const parts = /^rgba?\((\d+), (\d+), (\d+)/.exec(colour)
+    if (parts === null) throw new Error(`not a computed rgb colour: ${colour}`)
+    return [Number(parts[1]), Number(parts[2]), Number(parts[3])]
+}
+
+/** The WCAG contrast ratio of two colours, from 1 (the same) to 21 (black on white). */
+function contrastRatio(a: Rgb, b: Rgb): number {
+    const luminance = (rgb: Rgb): number => {
+        const [r, g, b] = rgb.map(channel => {
+            const c = channel / 255
+            return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+        }) as Rgb
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b
+    }
+    const [lighter, darker] = [luminance(a), luminance(b)].sort((x, y) => y - x) as [number, number]
+    return (lighter + 0.05) / (darker + 0.05)
+}
 
 const ONE_CHEST = encode({
     item: 'blueprint',
@@ -115,5 +138,35 @@ test.describe('code panel', () => {
         await opened
         await expect(page.locator(DRAWER)).toBeVisible()
         expect(requested.length).toBeGreaterThan(0)
+    })
+
+    test('the text caret can be seen against the drawer background', async ({ page }) => {
+        await page.evaluate(() => window.__fbe_test.openCodePanel('x = 1\n'))
+        const content = page.locator(DRAWER).locator('.cm-content')
+        await content.click()
+
+        // The caret is the browser's own, drawn in caret-color ('auto' means the text
+        // colour). What it is drawn on is the first ancestor with a background.
+        const colours = await content.evaluate(element => {
+            const style = getComputedStyle(element)
+            let background = ''
+            for (let node: Element | null = element; node !== null; node = node.parentElement) {
+                const candidate = getComputedStyle(node).backgroundColor
+                if (candidate !== 'transparent' && !/^rgba\(.*, 0\)$/.test(candidate)) {
+                    background = candidate
+                    break
+                }
+            }
+            return {
+                caret: style.caretColor === 'auto' ? style.color : style.caretColor,
+                background,
+            }
+        })
+
+        // 3:1 is the WCAG minimum for a non-text element a user must see (1.4.11).
+        expect(
+            contrastRatio(parseRgb(colours.caret), parseRgb(colours.background)),
+            `caret ${colours.caret} on ${colours.background}`
+        ).toBeGreaterThanOrEqual(3)
     })
 })
