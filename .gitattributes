@@ -1,0 +1,16 @@
+# Text files are stored and checked out with LF on every platform. Without this,
+# Git for Windows (core.autocrlf=true) checks out CRLF, and the Docker image then
+# fails at once: scripts/test-all.sh starts with "/usr/bin/env: 'bash\r'".
+* text=auto eol=lf
+
+# Binary files, named so that Git never takes them for text.
+*.basis binary
+*.png binary
+*.jpg binary
+*.gif binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.wasm binary
+*.exe binary
+packages/exporter/basisu binary
